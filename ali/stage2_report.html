@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stage 2 — Planted Families & Unnamed Overlap Map</title>
+<style>
+  :root {
+    --bg: #0b1120; --card: #111827; --border: #1f2937;
+    --text: #e2e8f0; --muted: #94a3b8;
+    --accent: #38bdf8; --green: #34d399; --amber: #fbbf24; --purple: #a78bfa; --red: #f87171;
+  }
+  body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 24px; line-height: 1.5; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 1.75rem; color: #f8fafc; }
+  .sub { color: var(--muted); margin: 0 0 22px; font-size: 0.95rem; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 22px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .kpi .label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi .val { font-size: 1.65rem; font-weight: 700; margin-top: 4px; color: #f8fafc; }
+  .kpi .hint { color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
+  .grid2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; margin-bottom: 22px; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  .card h2 { margin: 0 0 10px; font-size: 1.1rem; color: #f1f5f9; display: flex; justify-content: space-between; align-items: center; }
+  .btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 5px 11px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; }
+  .btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+  .pass { background: rgba(52,211,153,0.15); color: var(--green); }
+  .fail { background: rgba(248,113,113,0.15); color: var(--red); }
+  .famA { color: #38bdf8; font-weight: 600; }
+  .famB { color: #fbbf24; font-weight: 600; }
+  .famC { color: #a78bfa; font-weight: 600; }
+  canvas { max-width: 100%; display: block; }
+  .legend { display: flex; gap: 14px; font-size: 0.82rem; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
+  .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 5px; }
+</style>
+</head>
+<body>
+<nav style="background:#111827;border-bottom:1px solid #1f2937;padding:10px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:0.84rem;margin:-24px -24px 24px -24px">
+  <a href="overview.html" style="color:#38bdf8;text-decoration:none;font-weight:600">← Plain-English Overview</a>
+  <a href="index.html" style="color:#e2e8f0;text-decoration:none;font-weight:500">Full Technical Note</a>
+  <a href="stage1_report.html" style="color:#94a3b8;text-decoration:none">Exp 1 Detail</a>
+  <a href="stage2_report.html" style="color:#34d399;text-decoration:none;font-weight:600">Exp 2 Detail</a>
+  <a href="stage3_report.html" style="color:#94a3b8;text-decoration:none">Exp 3 Detail</a>
+  <a href="writeup.md" style="color:#94a3b8;text-decoration:none;margin-left:auto">writeup.md</a>
+</nav>
+<div class="wrap">
+  <h1>Stage 2 — Planted Families &amp; Unnamed Overlap Map</h1>
+  <p class="sub">12 tasks × 3 planted families (A, B, C) in a 2-layer ResidMLP (32 features, 20 neurons). One fixed tPD recipe per task, 3 seeds each. Updated 2026-12-07 19:25:06.</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="label">Completed Runs</div><div class="val">36 / 36</div><div class="hint">28/36 PASS (3/3 complete seeds)</div></div>
+    <div class="kpi"><div class="label">Unsupervised Recovery (ARI)</div><div class="val" style="color:var(--green)">1.000</div><div class="hint">1.000 = exact recovery of 3 families unnamed</div></div>
+    <div class="kpi"><div class="label">Within vs. Between Overlap</div><div class="val" style="color:var(--accent)">0.667 vs 0.344</div><div class="hint">Theory: 0.667 within vs 0.333 between</div></div>
+    <div class="kpi"><div class="label">Unnamed Role Accuracy</div><div class="val" style="color:var(--purple)">92.4%</div><div class="hint">Universal / Family / Specific match to truth</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>
+        <span>12×12 Extracted Weight-Space Overlap</span>
+        <span>
+          <button class="btn" id="btnShuffled" onclick="setOrder('shuffled')">Shuffled (Input)</button>
+          <button class="btn active" id="btnClustered" onclick="setOrder('clustered')">Unsupervised Clustered</button>
+        </span>
+      </h2>
+      <canvas id="heatmap" width="520" height="470"></canvas>
+      <div class="legend">Cosine similarity of extracted mlp_in submodels in 32-D functional subspace (mean over complete seeds). No family labels given to clustering.</div>
+    </div>
+
+    <div class="card">
+      <h2><span>Unnamed Component Split per Task (mlp_in)</span></h2>
+      <canvas id="roleChart" width="460" height="470"></canvas>
+      <div class="legend">
+        <span><span class="dot" style="background:#38bdf8"></span>Universal (≥9/12 tasks)</span>
+        <span><span class="dot" style="background:#fbbf24"></span>Family-Shared (3–5/12 tasks)</span>
+        <span><span class="dot" style="background:#34d399"></span>Task-Specific (1–2/12 tasks)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Per-Task Results (3 Seeds Each)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Task</th><th>Planted Family</th><th>Target Feats</th><th>Discovered Cluster</th>
+          <th>Pass</th><th>Static Suff</th><th>OOD VarExp</th><th>Alive</th><th>Footprint</th>
+          <th>Unnamed Split (U / F / S)</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const DATA = {"updated_at": "2026-12-07 19:25:06", "task_ids": ["A0", "A1", "A2", "A3", "B0", "B1", "B2", "B3", "C0", "C1", "C2", "C3"], "shuffled_order": ["B2", "A0", "C3", "A2", "C0", "B1", "A3", "B0", "C2", "A1", "C1", "B3"], "clustered_order": ["B0", "B2", "B1", "B3", "C0", "C3", "C1", "C2", "A0", "A2", "A1", "A3"], "mean_overlap": [[1.0, 0.6168349782625834, 0.6159441769123077, 0.6306755046049753, 0.2963372642795245, 0.35553544263044995, 0.31249262144168216, 0.3263036534190178, 0.2898818105459213, 0.3339730103810628, 0.3312438627084096, 0.3077264428138733], [0.6168349782625834, 1.0, 0.7198724746704102, 0.7269548078378042, 0.31903033951918286, 0.34729282061258954, 0.32415391008059186, 0.31981589396794635, 0.3318248838186264, 0.4034654175241788, 0.4040634607275327, 0.35049377381801605], [0.6159441769123077, 0.7198724746704102, 1.0, 0.7254639267921448, 0.32618672649065655, 0.3579384783903758, 0.3343614339828491, 0.32847580313682556, 0.3510357389847438, 0.4242546781897545, 0.4245993047952652, 0.3687380775809288], [0.6306755046049753, 0.7269548078378042, 0.7254639267921448, 1.0, 0.32614066700140637, 0.35606736441453296, 0.3309805542230606, 0.3274598717689514, 0.33698910226424533, 0.4090586354335149, 0.4078465352455775, 0.3572426363825798], [0.2963372642795245, 0.31903033951918286, 0.32618672649065655, 0.32614066700140637, 1.0, 0.6354585289955139, 0.629373828570048, 0.6044821788867315, 0.28199175745248795, 0.3566640516122182, 0.35473216821750003, 0.31684491286675137], [0.35553544263044995, 0.34729282061258954, 0.3579384783903758, 0.35606736441453296, 0.6354585289955139, 1.0, 0.646458089351654, 0.6562231878439585, 0.32727834582328796, 0.3756502370039622, 0.372352863351504, 0.3531547983487447], [0.31249262144168216, 0.32415391008059186, 0.3343614339828491, 0.3309805542230606, 0.629373828570048, 0.646458089351654, 1.0, 0.6225517094135284, 0.2978835602601369, 0.36096347868442535, 0.3544204036394755, 0.3244531999031703], [0.3263036534190178, 0.31981589396794635, 0.32847580313682556, 0.3274598717689514, 0.6044821788867315, 0.6562231878439585, 0.6225517094135284, 1.0, 0.29262955735127133, 0.3508770763874054, 0.3478381931781769, 0.3198528587818146], [0.2898818105459213, 0.3318248838186264, 0.3510357389847438, 0.33698910226424533, 0.28199175745248795, 0.32727834582328796, 0.2978835602601369, 0.29262955735127133, 1.0, 0.6714454591274261, 0.665357748667399, 0.6361709435780843], [0.3339730103810628, 0.4034654175241788, 0.4242546781897545, 0.4090586354335149, 0.3566640516122182, 0.3756502370039622, 0.36096347868442535, 0.3508770763874054, 0.6714454591274261, 1.0, 0.7778378824392954, 0.7083428800106049], [0.3312438627084096, 0.4040634607275327, 0.4245993047952652, 0.4078465352455775, 0.35473216821750003, 0.372352863351504, 0.3544204036394755, 0.3478381931781769, 0.665357748667399, 0.7778378824392954, 1.0, 0.7160341143608093], [0.3077264428138733, 0.35049377381801605, 0.3687380775809288, 0.3572426363825798, 0.31684491286675137, 0.3531547983487447, 0.3244531999031703, 0.3198528587818146, 0.6361709435780843, 0.7083428800106049, 0.7160341143608093, 1.0]], "per_task_table": [{"task_id": "A0", "family": "A", "indices": [0, 1, 4], "n_seeds": 3, "n_pass": 3, "suff": 0.9744187448766732, "ood": 0.0012952243131297465, "footprint": 0.2944010416666667, "alive": 11.333333333333334, "cluster": 2, "roles": {"universal": 2.0, "family": 2.0, "specific": 2.0, "other": 0.0}}, {"task_id": "A1", "family": "A", "indices": [0, 1, 5], "n_seeds": 3, "n_pass": 3, "suff": 0.9930160781881238, "ood": 0.00018754522936696252, "footprint": 0.28574218749999997, "alive": 11.0, "cluster": 2, "roles": {"universal": 2.0, "family": 2.0, "specific": 1.3333333333333333, "other": 0.0}}, {"task_id": "A2", "family": "A", "indices": [0, 1, 6], "n_seeds": 3, "n_pass": 1, "suff": 0.9920622118144831, "ood": 0.0019914270062107256, "footprint": 0.29440104166666664, "alive": 11.333333333333334, "cluster": 2, "roles": {"universal": 2.0, "family": 2.0, "specific": 1.6666666666666665, "other": 0.0}}, {"task_id": "A3", "family": "A", "indices": [0, 1, 7], "n_seeds": 3, "n_pass": 3, "suff": 0.9887715981103953, "ood": 0.0027028315768690505, "footprint": 0.2944010416666667, "alive": 11.333333333333334, "cluster": 2, "roles": {"universal": 2.0, "family": 2.0, "specific": 2.0, "other": 0.0}}, {"task_id": "B0", "family": "B", "indices": [0, 2, 8], "n_seeds": 3, "n_pass": 0, "suff": 0.9950473711832749, "ood": -0.00033286812863671705, "footprint": 0.2684244791666667, "alive": 10.333333333333334, "cluster": 1, "roles": {"universal": 2.0, "family": 1.3333333333333333, "specific": 2.0, "other": 0.0}}, {"task_id": "B1", "family": "B", "indices": [0, 2, 9], "n_seeds": 3, "n_pass": 3, "suff": 0.9819796471434995, "ood": 0.00039757805414227426, "footprint": 0.24244791666666665, "alive": 9.333333333333334, "cluster": 1, "roles": {"universal": 2.0, "family": 1.3333333333333333, "specific": 2.0, "other": 0.0}}, {"task_id": "B2", "family": "B", "indices": [0, 2, 10], "n_seeds": 3, "n_pass": 3, "suff": 0.9947497336093268, "ood": 0.0024605805017802926, "footprint": 0.2684244791666667, "alive": 10.333333333333334, "cluster": 1, "roles": {"universal": 2.0, "family": 1.3333333333333333, "specific": 2.0, "other": 0.0}}, {"task_id": "B3", "family": "B", "indices": [0, 2, 11], "n_seeds": 3, "n_pass": 2, "suff": 0.9735554016642304, "ood": -0.0013332151050360341, "footprint": 0.2511067708333333, "alive": 9.666666666666666, "cluster": 1, "roles": {"universal": 2.0, "family": 1.3333333333333333, "specific": 2.0, "other": 0.0}}, {"task_id": "C0", "family": "C", "indices": [0, 3, 12], "n_seeds": 3, "n_pass": 1, "suff": 0.9921823714928095, "ood": 0.0028660568133307787, "footprint": 0.259765625, "alive": 10.0, "cluster": 0, "roles": {"universal": 1.3333333333333333, "family": 1.3333333333333333, "specific": 2.6666666666666665, "other": 0.0}}, {"task_id": "C1", "family": "C", "indices": [0, 3, 13], "n_seeds": 3, "n_pass": 3, "suff": 0.9734396674520901, "ood": 0.0005043243590316197, "footprint": 0.24244791666666665, "alive": 9.333333333333334, "cluster": 0, "roles": {"universal": 1.6666666666666665, "family": 1.6666666666666665, "specific": 2.333333333333333, "other": 0.0}}, {"task_id": "C2", "family": "C", "indices": [0, 3, 14], "n_seeds": 3, "n_pass": 3, "suff": 0.9788139037072856, "ood": -0.0014082540231380818, "footprint": 0.2337890625, "alive": 9.0, "cluster": 0, "roles": {"universal": 2.0, "family": 1.6666666666666665, "specific": 1.3333333333333333, "other": 0.0}}, {"task_id": "C3", "family": "C", "indices": [0, 3, 15], "n_seeds": 3, "n_pass": 3, "suff": 0.9920009623284769, "ood": 0.0011703219222832795, "footprint": 0.259765625, "alive": 10.0, "cluster": 0, "roles": {"universal": 1.6666666666666665, "family": 1.6666666666666665, "specific": 2.333333333333333, "other": 0.0}}]};
+let currentOrder = 'clustered';
+
+function setOrder(mode) {
+  currentOrder = mode;
+  document.getElementById('btnShuffled').classList.toggle('active', mode === 'shuffled');
+  document.getElementById('btnClustered').classList.toggle('active', mode === 'clustered');
+  drawHeatmap();
+}
+
+function colorForSim(v) {
+  const t = Math.max(0, Math.min(1, v));
+  const r = Math.round(15 + 45 * Math.pow(t, 1.4));
+  const g = Math.round(23 + 185 * Math.pow(t, 1.1));
+  const b = Math.round(42 + 210 * t);
+  return `rgb(${r},${g},${b})`;
+}
+
+function drawHeatmap() {
+  const c = document.getElementById('heatmap');
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  if (!DATA.mean_overlap || DATA.mean_overlap.length === 0) {
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '14px system-ui';
+    ctx.fillText('Waiting for at least 1 complete 12-task seed...', 30, 80);
+    return;
+  }
+  const order = currentOrder === 'shuffled' ? DATA.shuffled_order : DATA.clustered_order;
+  const idxMap = Object.fromEntries(DATA.task_ids.map((id, i) => [id, i]));
+  const n = order.length;
+  const padL = 50, padT = 42, size = 34;
+
+  ctx.font = '12px system-ui';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  for (let r = 0; r < n; r++) {
+    const rid = order[r];
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillText(rid, padL - 22, padT + r * size + size / 2);
+    ctx.fillText(rid, padL + r * size + size / 2, padT - 16);
+    for (let col = 0; col < n; col++) {
+      const cid = order[col];
+      const v = DATA.mean_overlap[idxMap[rid]][idxMap[cid]];
+      ctx.fillStyle = colorForSim(v);
+      ctx.fillRect(padL + col * size, padT + r * size, size - 2, size - 2);
+      ctx.fillStyle = v > 0.55 ? '#0b1120' : '#e2e8f0';
+      ctx.font = '10px system-ui';
+      ctx.fillText(v.toFixed(2), padL + col * size + (size - 2) / 2, padT + r * size + (size - 2) / 2);
+    }
+  }
+}
+
+function drawRoleChart() {
+  const c = document.getElementById('roleChart');
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  const rows = DATA.per_task_table;
+  const padL = 44, padT = 18, barH = 24, gap = 12, maxW = 360;
+  const maxTotal = Math.max(6, ...rows.map(r => r.roles.universal + r.roles.family + r.roles.specific + r.roles.other));
+
+  rows.forEach((r, i) => {
+    const y = padT + i * (barH + gap);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '12px system-ui';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(r.task_id, padL - 8, y + barH / 2);
+
+    let x = padL;
+    const segs = [
+      [r.roles.universal, '#38bdf8'],
+      [r.roles.family, '#fbbf24'],
+      [r.roles.specific, '#34d399'],
+      [r.roles.other, '#f87171'],
+    ];
+    segs.forEach(([val, col]) => {
+      const w = (val / maxTotal) * maxW;
+      if (w > 0.5) {
+        ctx.fillStyle = col;
+        ctx.fillRect(x, y, w, barH);
+        if (w > 24) {
+          ctx.fillStyle = '#0b1120';
+          ctx.font = 'bold 11px system-ui';
+          ctx.textAlign = 'center';
+          ctx.fillText(val.toFixed(1), x + w / 2, y + barH / 2);
+        }
+        x += w;
+      }
+    });
+  });
+}
+
+function renderTable() {
+  const tb = document.getElementById('tbody');
+  tb.innerHTML = DATA.per_task_table.map(r => `
+    <tr>
+      <td><strong>${r.task_id}</strong></td>
+      <td class="fam${r.family}">Family ${r.family}</td>
+      <td><code>[${r.indices.join(', ')}]</code></td>
+      <td>${r.cluster !== null && r.cluster !== undefined ? 'Cluster ' + r.cluster : '—'}</td>
+      <td><span class="badge ${r.n_seeds > 0 && r.n_pass === r.n_seeds ? 'pass' : 'fail'}">${r.n_pass}/${r.n_seeds}</span></td>
+      <td>${r.suff !== null ? (r.suff * 100).toFixed(2) + '%' : '—'}</td>
+      <td>${r.ood !== null ? (r.ood * 100).toFixed(2) + '%' : '—'}</td>
+      <td>${r.alive !== null ? r.alive.toFixed(1) : '—'}</td>
+      <td>${r.footprint !== null ? (r.footprint * 100).toFixed(2) + '%' : '—'}</td>
+      <td>${r.roles.universal.toFixed(1)} / ${r.roles.family.toFixed(1)} / ${r.roles.specific.toFixed(1)}</td>
+    </tr>
+  `).join('');
+}
+
+drawHeatmap();
+drawRoleChart();
+renderTable();
+</script>
+</body>
+</html>

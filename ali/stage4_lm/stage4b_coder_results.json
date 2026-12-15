@@ -1,0 +1,153 @@
+{
+  "milestone": "stage4b_coder_monolith_dual_mode_nested_superlatives",
+  "model_name": "Qwen/Qwen2.5-Coder-0.5B",
+  "gpu": "Tesla T4",
+  "recipe": {
+    "steps": 600,
+    "batch_size": 8,
+    "max_seq_len": 64,
+    "layers": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
+    "C": 128,
+    "ci_hidden": [32],
+    "lr": 0.0003,
+    "impmin_coeff": 0.0003,
+    "p_start": 2.0,
+    "p_final": 0.5,
+    "p_anneal_start_frac": 0.3,
+    "p_anneal_end_frac": 0.85,
+    "component_weight_decay": 0.05,
+    "unmask_coeff": 1.0,
+    "seed": 0
+  },
+  "base_eval": {
+    "heldout_numpy_tf": {"kl": 0.0, "ce_ref": 2.4664, "ce_pred": 2.4662, "top1_agree": 1.0},
+    "ood_tf": {"kl": 0.0, "ce_ref": 2.5538, "ce_pred": 2.5539, "top1_agree": 1.0},
+    "general_tf": {"kl": 0.0, "ce_ref": 2.7836, "ce_pred": 2.7836, "top1_agree": 0.9962},
+    "executable": {"passed": 7, "total": 28, "pass_rate": 0.25},
+    "competency_matrix": {
+      "frame_means": {"F1_mechanics": 31.25, "F2_invariants": 52.08, "F3_decued": 25.0, "F4_antagonistic": 54.17, "F5_composition": 43.75, "F6_diagnosis": 56.25},
+      "granularity_means": {"G1_atomic_1tok": 77.78, "G2_contrast_pair": 13.89, "G3_minimal_expr": 58.33, "G4_exec_1liner": 25.0},
+      "overall_competency_score": 43.75
+    },
+    "nested_superlatives": {
+      "lens_summary": {
+        "easiest_to_design": {"passed": 4, "total": 7, "pass_rate": 0.5714, "mean_margin": 2.2153, "mean_tokens": 22.43},
+        "most_valuable_per_token": {"passed": 1, "total": 7, "pass_rate": 0.1429, "mean_margin": -1.3279, "mean_tokens": 48.43},
+        "most_simple": {"passed": 6, "total": 7, "pass_rate": 0.8571, "mean_margin": 2.1023, "mean_tokens": 19.71},
+        "most_antagonistic": {"passed": 2, "total": 7, "pass_rate": 0.2857, "mean_margin": 0.0925, "mean_tokens": 40.57}
+      }
+    },
+    "ood_generation": {"hits": 14, "total": 16, "hit_rate": 0.875, "by_domain": {"css": 0.75, "sql": 1.0, "french": 0.75, "facts": 1.0}}
+  },
+  "conditions": {
+    "cond_b_weak_rollouts": {
+      "footprint": {"total_alive": 2543, "total_capacity": 2560, "decomposed_param_frac": 0.16805, "mean_heldout_l0": 18.819, "mean_general_l0": 9.358},
+      "modes": {
+        "static_all": {
+          "heldout_numpy_tf": {"kl": 2.4758, "ce_ref": 2.4664, "ce_pred": 4.7029, "top1_agree": 0.3829},
+          "ood_tf": {"kl": 6.8377, "ce_ref": 2.5538, "ce_pred": 9.7071, "top1_agree": 0.0704},
+          "general_tf": {"kl": 6.5495, "ce_ref": 2.7836, "ce_pred": 9.775, "top1_agree": 0.0813},
+          "executable": {"passed": 0, "total": 28, "pass_rate": 0.0},
+          "competency_matrix": {
+            "frame_means": {"F1_mechanics": 37.5, "F2_invariants": 37.5, "F3_decued": 25.0, "F4_antagonistic": 20.83, "F5_composition": 12.5, "F6_diagnosis": 25.0},
+            "granularity_means": {"G1_atomic_1tok": 63.89, "G2_contrast_pair": 0.0, "G3_minimal_expr": 41.67, "G4_exec_1liner": 0.0},
+            "overall_competency_score": 26.39
+          },
+          "nested_superlatives": {
+            "lens_summary": {
+              "easiest_to_design": {"passed": 1, "total": 7, "pass_rate": 0.1429, "mean_margin": -2.4228, "mean_tokens": 22.43},
+              "most_valuable_per_token": {"passed": 1, "total": 7, "pass_rate": 0.1429, "mean_margin": -2.0628, "mean_tokens": 48.43},
+              "most_simple": {"passed": 3, "total": 7, "pass_rate": 0.4286, "mean_margin": 0.8879, "mean_tokens": 19.71},
+              "most_antagonistic": {"passed": 2, "total": 7, "pass_rate": 0.2857, "mean_margin": -3.0769, "mean_tokens": 40.57}
+            }
+          },
+          "ood_generation": {"hits": 1, "total": 16, "hit_rate": 0.0625}
+        },
+        "continuous": {
+          "heldout_numpy_tf": {"kl": 7.4049, "ce_ref": 2.4664, "ce_pred": 9.6752, "top1_agree": 0.0634},
+          "ood_tf": {"kl": 8.4133, "ce_ref": 2.5538, "ce_pred": 11.3702, "top1_agree": 0.0141},
+          "general_tf": {"kl": 8.7689, "ce_ref": 2.7836, "ce_pred": 11.9543, "top1_agree": 0.0203},
+          "executable": {"passed": 0, "total": 28, "pass_rate": 0.0},
+          "competency_matrix": {"overall_competency_score": 24.3},
+          "ood_generation": {"hits": 0, "total": 16, "hit_rate": 0.0}
+        },
+        "binary": {
+          "heldout_numpy_tf": {"kl": 5.6946, "ce_ref": 2.4664, "ce_pred": 7.9473, "top1_agree": 0.075},
+          "ood_tf": {"kl": 7.4964, "ce_ref": 2.5538, "ce_pred": 10.4309, "top1_agree": 0.0282},
+          "general_tf": {"kl": 7.8001, "ce_ref": 2.7836, "ce_pred": 11.016, "top1_agree": 0.0318},
+          "executable": {"passed": 0, "total": 28, "pass_rate": 0.0},
+          "competency_matrix": {"overall_competency_score": 30.55},
+          "ood_generation": {"hits": 0, "total": 16, "hit_rate": 0.0}
+        }
+      }
+    },
+    "cond_c_frontier_normalized": {
+      "footprint": {"total_alive": 2548, "total_capacity": 2560, "decomposed_param_frac": 0.16838, "mean_heldout_l0": 21.465, "mean_general_l0": 11.534},
+      "modes": {
+        "static_all": {
+          "heldout_numpy_tf": {"kl": 1.0109, "ce_ref": 2.4664, "ce_pred": 3.2379, "top1_agree": 0.6401},
+          "ood_tf": {"kl": 6.3525, "ce_ref": 2.5538, "ce_pred": 9.4019, "top1_agree": 0.0775},
+          "general_tf": {"kl": 6.1041, "ce_ref": 2.7836, "ce_pred": 9.303, "top1_agree": 0.0813},
+          "executable": {"passed": 0, "total": 28, "pass_rate": 0.0},
+          "competency_matrix": {
+            "frame_means": {"F1_mechanics": 25.0, "F2_invariants": 16.67, "F3_decued": 37.5, "F4_antagonistic": 45.83, "F5_composition": 37.5, "F6_diagnosis": 37.5},
+            "granularity_means": {"G1_atomic_1tok": 75.0, "G2_contrast_pair": 8.33, "G3_minimal_expr": 50.0, "G4_exec_1liner": 0.0},
+            "overall_competency_score": 33.33
+          },
+          "nested_superlatives": {
+            "lens_summary": {
+              "easiest_to_design": {"passed": 3, "total": 7, "pass_rate": 0.4286, "mean_margin": 0.2421, "mean_tokens": 22.43},
+              "most_valuable_per_token": {"passed": 0, "total": 7, "pass_rate": 0.0, "mean_margin": -3.0009, "mean_tokens": 48.43},
+              "most_simple": {"passed": 5, "total": 7, "pass_rate": 0.7143, "mean_margin": 1.1784, "mean_tokens": 19.71},
+              "most_antagonistic": {"passed": 2, "total": 7, "pass_rate": 0.2857, "mean_margin": -0.2881, "mean_tokens": 40.57}
+            }
+          },
+          "ood_generation": {"hits": 1, "total": 16, "hit_rate": 0.0625}
+        },
+        "continuous": {
+          "heldout_numpy_tf": {"kl": 7.1802, "ce_ref": 2.4664, "ce_pred": 9.3391, "top1_agree": 0.0242},
+          "ood_tf": {"kl": 8.1646, "ce_ref": 2.5538, "ce_pred": 11.1764, "top1_agree": 0.007},
+          "general_tf": {"kl": 8.4064, "ce_ref": 2.7836, "ce_pred": 11.4493, "top1_agree": 0.0038},
+          "executable": {"passed": 0, "total": 28, "pass_rate": 0.0},
+          "competency_matrix": {"overall_competency_score": 24.3},
+          "ood_generation": {"hits": 0, "total": 16, "hit_rate": 0.0}
+        },
+        "binary": {
+          "heldout_numpy_tf": {"kl": 5.2749, "ce_ref": 2.4664, "ce_pred": 7.4668, "top1_agree": 0.0692},
+          "ood_tf": {"kl": 7.597, "ce_ref": 2.5538, "ce_pred": 10.4435, "top1_agree": 0.0141},
+          "general_tf": {"kl": 7.6663, "ce_ref": 2.7836, "ce_pred": 10.7473, "top1_agree": 0.0165},
+          "executable": {"passed": 0, "total": 28, "pass_rate": 0.0},
+          "competency_matrix": {"overall_competency_score": 28.47},
+          "ood_generation": {"hits": 1, "total": 16, "hit_rate": 0.0625}
+        }
+      }
+    }
+  },
+  "nested_superlatives_value_per_token": {
+    "easiest_to_design": {"mean_tokens": 22.43, "margin_base": 2.2153, "margin_condC_static": 0.2421, "margin_condB_static": -2.4228, "static_curr_sep_per_10tok": 1.1881},
+    "most_valuable_per_token": {"mean_tokens": 48.43, "margin_base": -1.3279, "margin_condC_static": -3.0009, "margin_condB_static": -2.0628, "static_curr_sep_per_10tok": 0.1937},
+    "most_simple": {"mean_tokens": 19.71, "margin_base": 2.1023, "margin_condC_static": 1.1784, "margin_condB_static": 0.8879, "static_curr_sep_per_10tok": 0.1474},
+    "most_antagonistic": {"mean_tokens": 40.57, "margin_base": 0.0925, "margin_condC_static": -0.2881, "margin_condB_static": -3.0769, "static_curr_sep_per_10tok": 0.6874}
+  },
+  "snapback": {
+    "cond_b_weak_rollouts": {"0": {"kl": 11.919, "top1_agree": 0.0219}, "1": {"kl": 9.7097, "top1_agree": 0.0634}, "2": {"kl": 8.9169, "top1_agree": 0.1292}, "5": {"kl": 9.0987, "top1_agree": 0.1569}, "10": {"kl": 9.4108, "top1_agree": 0.173}, "30": {"kl": 9.8811, "top1_agree": 0.1811}},
+    "cond_c_frontier_normalized": {"0": {"kl": 12.0052, "top1_agree": 0.0161}, "1": {"kl": 9.8644, "top1_agree": 0.0623}, "2": {"kl": 8.8952, "top1_agree": 0.1407}, "5": {"kl": 8.8696, "top1_agree": 0.1522}, "10": {"kl": 9.418, "top1_agree": 0.1742}, "30": {"kl": 10.1434, "top1_agree": 0.1649}}
+  },
+  "zero_mlp_control_snapback": {"0": {"kl": 10.4968, "top1_agree": 0.0058}, "1": {"kl": 7.537, "top1_agree": 0.0657}, "2": {"kl": 6.2787, "top1_agree": 0.0473}, "5": {"kl": 5.619, "top1_agree": 0.0738}, "10": {"kl": 6.0268, "top1_agree": 0.188}, "30": {"kl": 8.1816, "top1_agree": 0.2641}},
+  "overlap_condB_vs_condC": {"mean_raw_frob_cos": 0.0007, "mean_act_proj_cos": 0.0319, "mean_act_proj_cka": 0.6591},
+  "compute_telemetry": {
+    "phases": [
+      {"phase": "phase1_base_and_rollouts", "elapsed_min": 2.601, "peak_vram_gb": 2.281, "cpu_ram_gb": 4.87},
+      {"phase": "train_cond_b_weak_rollouts", "elapsed_min": 16.94, "peak_vram_gb": 7.94, "cpu_ram_gb": 6.44, "steps": 600, "sec_per_step": 1.694, "tokens_per_sec": 604.5},
+      {"phase": "train_cond_c_frontier_normalized", "elapsed_min": 17.546, "peak_vram_gb": 7.944, "cpu_ram_gb": 6.86, "steps": 600, "sec_per_step": 1.7546, "tokens_per_sec": 583.6},
+      {"phase": "phase3_dual_eval_and_snapback", "elapsed_min": 13.65, "peak_vram_gb": 5.076, "cpu_ram_gb": 9.04}
+    ],
+    "forecast": {
+      "measured_sec_per_step_20L_C128": 1.7243,
+      "single_600step_run_min": 17.2,
+      "pareto_3runs_est_min": 60.7,
+      "verticals_4runs_est_min": 85.0,
+      "cumulative_gpu_min": 50.74
+    }
+  }
+}

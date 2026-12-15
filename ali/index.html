@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Footprints — Automatic Per-Target Mechanism Identification with tPD</title>
+<style>
+  :root {
+    --bg: #faf9f6; --surface: #ffffff; --card: #ffffff; --border: #e5e2dc;
+    --text: #1f2937; --muted: #57606a; --heading: #111827; --subtle: #f4f1ea;
+    --accent: #b45309; --blue: #0369a1; --green: #047857; --amber: #b45309; --purple: #6d28d9; --red: #b91c1c;
+    --chart-bg: #fcfbf9; --axis: #cbd5e1; --grid: #eceae4;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120; --surface: #111827; --card: #131d33; --border: #1f2937;
+    --text: #e2e8f0; --muted: #94a3b8; --heading: #f8fafc; --subtle: #182238;
+    --accent: #38bdf8; --blue: #60a5fa; --green: #34d399; --amber: #fb7185; --purple: #a78bfa; --red: #f87171;
+    --chart-bg: #0f172a; --axis: #334155; --grid: #1e293b;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+    background: var(--bg); color: var(--text); margin: 0; line-height: 1.68;
+  }
+  nav {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 9px 24px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  }
+  nav .brand { font-weight: 700; color: var(--heading); margin-right: auto; font-size: 0.92rem; }
+  nav a {
+    color: var(--muted); text-decoration: none; font-size: 0.84rem; font-weight: 500;
+    padding: 4px 9px; border-radius: 6px; border-bottom: 2px solid transparent;
+    transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  nav a:hover { color: var(--blue); background: var(--subtle); }
+  nav a.active {
+    color: var(--accent); background: var(--subtle); font-weight: 700;
+    border-bottom-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 38px 24px 76px; }
+  .eyebrow { color: var(--accent); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+  h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    margin: 8px 0 10px; font-size: 2.15rem; color: var(--heading); line-height: 1.22; font-weight: 700;
+  }
+  .byline { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .pill-live { font-size: 0.74rem; padding: 2px 9px; border-radius: 999px; background: var(--subtle); border: 1px solid var(--border); color: var(--muted); }
+  .tldr {
+    background: var(--subtle); border-left: 4px solid var(--accent);
+    padding: 18px 22px; border-radius: 0 10px 10px 0; margin: 18px 0 28px;
+  }
+  .tldr h3 { margin: 0 0 8px; font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+  .tldr ul { margin: 6px 0 0; padding-left: 18px; }
+  .tldr li { margin-bottom: 7px; font-size: 0.93rem; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 20px 0 36px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .kpi .lbl { color: var(--muted); font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  .kpi .val { font-size: 1.5rem; font-weight: 700; margin: 4px 0 2px; color: var(--heading); }
+  .kpi .sub { font-size: 0.79rem; color: var(--muted); }
+  section { margin-bottom: 44px; scroll-margin-top: 72px; }
+  .sec-head {
+    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px;
+    border-bottom: 1px solid var(--border); border-left: 4px solid transparent;
+    padding: 4px 0 8px 0; margin-bottom: 16px; border-radius: 0 6px 0 0;
+    transition: border-color 0.25s ease, padding-left 0.25s ease, background 0.25s ease;
+  }
+  .sec-head h2 {
+    font-family: Georgia, 'Times New Roman', serif; margin: 0; font-size: 1.42rem;
+    color: var(--heading); transition: color 0.25s ease;
+  }
+  section.is-active .sec-head {
+    border-left-color: var(--accent); border-bottom-color: var(--accent);
+    padding-left: 12px; background: linear-gradient(90deg, var(--subtle), transparent 65%);
+  }
+  section.is-active .sec-head h2 { color: var(--accent); }
+  .sec-head a.deep { font-size: 0.83rem; color: var(--blue); text-decoration: none; font-weight: 500; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
+  .card h3 { margin: 0 0 10px; font-size: 0.97rem; color: var(--heading); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .grid2 { display: grid; grid-template-columns: 1.08fr 1fr; gap: 16px; }
+  @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; font-size: 0.855rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+  .eq-box {
+    background: var(--subtle); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 16px; margin: 12px 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84rem; overflow-x: auto;
+  }
+  .btn { background: var(--subtle); color: var(--text); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.78rem; font-weight: 500; }
+  .btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .callout { background: var(--subtle); border-left: 3px solid var(--blue); padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: 0.89rem; margin: 14px 0; }
+  .callout.warn { border-left-color: var(--amber); }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+  .ok { background: rgba(4,120,87,0.12); color: var(--green); }
+  .wait { background: rgba(180,83,9,0.12); color: var(--amber); }
+  canvas { max-width: 100%; display: block; background: var(--chart-bg); border-radius: 8px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; background: var(--subtle); padding: 1px 5px; border-radius: 4px; }
+  footer { color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--border); padding-top: 16px; margin-top: 44px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  @media print {
+    nav, .btn, .pill-live { display: none !important; }
+    body { background: #fff; color: #111; }
+    .card, .tldr, .callout { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <span class="brand">Footprints · Research Note</span>
+  <a href="overview.html" style="color:var(--accent);font-weight:600">Plain-English Overview</a>
+  <a href="#protocol">Protocol</a>
+  <a href="#exp1">Exp 1: Scaling</a>
+  <a href="#exp2">Exp 2: Families</a>
+  <a href="#exp3">Exp 3: Completeness</a>
+  <a href="#exp4">Exp 4: Qwen 0.5B</a>
+  <a href="#limits">Limitations</a>
+  <a href="#code">Reproduce</a>
+  <a href="writeup.md">writeup.md</a>
+  <button class="btn" id="themeBtn" onclick="toggleTheme()">Dark mode</button>
+</nav>
+
+<div class="wrap">
+  <div class="eyebrow">Mechanistic Interpretability · Capability Control · Targeted Parameter Decomposition</div>
+  <h1>Footprints: Can One Fixed Recipe Identify Every Target's Mechanisms?</h1>
+  <div class="byline">
+    <span><strong>Ali</strong> · Independent Research Note · 2026-12-14</span>
+    <span>Extending Vigouroux &amp; Sharkey (tPD, 2026)</span>
+    
+  </div>
+
+  <div class="tldr">
+    <h3>Core Thesis &amp; 60-Second Read</h3>
+    <p style="margin:0 0 10px;font-size:0.95rem;color:var(--heading)"><strong>Bottom line:</strong> One fixed tPD recipe reliably extracts minimal weight submodels and uncovers hidden capability families without labels—and <strong>shipping the extracted submodel (<code>δ=0</code>) works, whereas deleting extracted components from the parent model (<code>c=0, δ=1</code>) fails completely</strong> under frozen-backbone readout re-elicitation in both a controlled transformer (<code>45/45</code> snap back in ≤10 steps) and a real 24-layer <code>Qwen/Qwen2.5-0.5B</code> LLM (<code>~40%</code> vs. <code>10.7%</code> control).</p>
+    <ul>
+      <li><strong>Exp 1 (Fixed-recipe scaling &amp; null-space identifiability):</strong> <strong>70/72 PASS</strong> across <code>|T| = 1 → 4</code> (24 targets × 3 seeds) with exact linear footprint scaling (<code>4.10% × |T|</code>) and ~0% OOD leakage. Diagnoses a stability evaluation trap: raw 1,000-D weight cosine looks low (<code>0.31</code>) solely due to unregularized init noise in the 900-D orthogonal null space, whereas functional-subspace projection reveals <strong><code>0.973</code></strong> recovery.</li>
+      <li><strong>Exp 2 (Unsupervised family discovery):</strong> Independent per-task tPD across 12 tasks (3 planted families, compressed through 20 shared neurons) recovers all 3 families <strong>without labels</strong> (<strong><code>ARI = 1.000</code></strong>, overlap <code>0.667 vs 0.344</code> vs. theory <code>0.667 vs 0.333</code>) and separates Universal / Family-Shared / Task-Specific components with <strong><code>92.4%</code></strong> unnamed accuracy.</li>
+      <li><strong>Exp 3 (Extraction works; unlearning collapses across 3 tiers):</strong> Extraction succeeds on <strong>42/45 (93.3%)</strong> runs (<code>δ=0</code>, footprint <code>1.98%</code>). Conversely, catch-all ablation looks 93% unlearned naively (<strong>3/45</strong> retained), drops to 62% after restoring the non-redundant <code>linear</code> bottleneck (<strong>17/45</strong> intact, 14 masked FPs), and collapses to <strong>0% resistance</strong> under frozen-attention readout re-elicitation: <strong>45/45 (100%)</strong> snap back to <code>P ≥ 0.90</code> in <strong>≤10 steps</strong> (vs. exact <code>6.7%</code> chance when attention is truly zeroed).</li>
+      <li><strong>Exp 4 (Real-LLM confirmation on <code>Qwen/Qwen2.5-0.5B</code>, 494M):</strong> One fixed recipe across <code>NumPy</code>, <code>Pandas</code>, and <code>CSS</code> (all 24 <code>mlp.down_proj</code> layers, Tesla T4) reaches <strong>88.9%</strong> in-domain top-1 agreement (<code>KL = 0.12–0.21</code>) on <code>6.24%</code> MLP footprint vs. <strong>0.17%</strong> general English, exposes an <strong>8–10× middle-layer specificity hourglass</strong>, and replicates <strong>frozen-backbone snap-back</strong> (<code>0% → 39.6%</code> in 10 steps vs. <code>2.3%</code> zero-MLP control; <code>40.4%</code> vs <code>10.7%</code> at step 30) while honestly surfacing narrow-prompt memorization on unseen generations.</li>
+    </ul>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Exp 1 · Fixed-Recipe Pass</div><div class="val" style="color:var(--green)">70/72</div><div class="sub">24 targets @ 3 seeds · subspace stab 0.973</div></div>
+    <div class="kpi"><div class="lbl">Exp 2 · Unnamed Family ARI</div><div class="val" style="color:var(--blue)">1.000</div><div class="sub">3/3 complete seeds · overlap 0.667 vs 0.344</div></div>
+    <div class="kpi"><div class="lbl">Exp 2 · Unnamed Role Acc</div><div class="val" style="color:var(--purple)">92.4%</div><div class="sub">Universal / Family / Specific (0 labels)</div></div>
+    <div class="kpi"><div class="lbl">Exp 3 · Extract vs Hidden Copy</div><div class="val" style="color:var(--amber)">42/45 · 45/45</div><div class="sub">δ=0 extract PASS vs ≤10-step snap-back (0/15 ctrl)</div></div>
+    <div class="kpi"><div class="lbl">Exp 4 · Qwen 0.5B Snap-Back</div><div class="val" style="color:var(--accent)">40.4% vs 10.7%</div><div class="sub">frozen-backbone W_delta vs zero-MLP (3 domains)</div></div>
+  </div>
+
+  <section id="protocol">
+    <div class="sec-head">
+      <h2>1. Asymmetric Least-Privilege Criterion &amp; Pre-Registered Protocol</h2>
+      <span class="badge ok">Sanity check: TMS 5-2+ID verified</span>
+    </div>
+    <div class="card">
+      <p style="margin-top:0">We formulate least-privilege capability extraction as a <strong>one-way cut</strong>: an extracted submodel must be <em>sufficient</em> and <em>minimal</em> for its target function, without requiring <em>exclusivity</em>. Shared mechanisms (such as the 2×2 identity layer in TMS 5-2+ID or shared MLP output projections) remain in the variant whenever the target depends on them; an untargeted capability is absent only if it shares no machinery with the target.</p>
+      <div class="eq-box">
+        Rank-1 Parameter Footprint:   Footprint(T) = Σ_l min(d_out·d_in, k_l·(d_out + d_in)) / Σ_l (d_out·d_in)<br>
+        Functional-Subspace Projection:   P_c = (U_c V_c^T) W_E^T  ∈ R^(d_mlp × n_features)   [removes (d_embed − n_features)-D null space]
+      </div>
+      <table>
+        <thead><tr><th>Measure</th><th>Evaluation Cut</th><th>Pre-Registered Threshold</th><th>Safety Property Tested</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Sufficiency</strong></td><td>Static extracted submodel (<code>δ=0</code>)</td><td>VarExp ≥ 95% overall, ≥ 90% worst feature (Exp 3: acc=1, KL≤0.05)</td><td>No silent degradation on target capability</td></tr>
+          <tr><td><strong>Minimality</strong></td><td>Nontarget <code>CI &gt; 0.1</code> in <code>mlp_in</code></td><td>Mean nontarget L0 ≤ 0.05, alive ≤ 2|T|</td><td>No untargeted mechanism bloat</td></tr>
+          <tr><td><strong>Subspace Stability</strong></td><td>Pairwise cosine across seeds 0, 1, 2</td><td>Descriptive (<code>P_c</code> vs. raw <code>U_c V_c^T</code>)</td><td>Mechanism identifiability across runs</td></tr>
+          <tr><td><strong>Overlap ARI</strong></td><td>Average-linkage clustering on 12×12 overlap</td><td>Descriptive (1.0 = exact unnamed recovery)</td><td>Label-free capability family discovery</td></tr>
+          <tr><td><strong>Completeness</strong></td><td>Catch-all alone (<code>c=0, δ=1</code>)</td><td>Complete iff catch-all fails (<code>acc=0</code>)</td><td>Distinguishes hosting from unlearning</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="exp1">
+    <div class="sec-head">
+      <h2>2. Experiment 1 — Fixed-Recipe Footprint Scaling &amp; Null-Space Identifiability</h2>
+      <a class="deep" href="stage1_report.html">Inspect all individual runs →</a>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Parameter Footprint Scales Linearly with |T| (±1 SD)</h3>
+        <canvas id="s1Scale" width="500" height="290"></canvas>
+      </div>
+      <div class="card">
+        <h3>Stability Trap: 100-D Subspace vs. Raw 1,000-D Cosine</h3>
+        <canvas id="s1Stab" width="460" height="290"></canvas>
+      </div>
+    </div>
+    <div class="callout">
+      <strong>Mechanistic finding (Null-space non-identifiability):</strong> In <code>resid_mlp2</code> (<code>n_features=100, d_embed=1000</code>), 900 residual-stream dimensions are orthogonal to every input feature. Under <code>component_weight_decay=0.0</code>, random initialization noise in that 900-D null space receives zero gradient and is cancelled by <code>delta</code>—making raw 1,000-D cosine look unstable (<code>~0.26–0.38</code>) even though seeds 0, 1, 2 converge to nearly identical mechanisms (<strong><code>0.957–0.991</code></strong>) inside the 100-D functional subspace <code>(U_c V_c^T) W_E^T</code>.
+    </div>
+    <div class="card">
+      <h3>Summary by Target Size |T| (One Fixed Recipe: 1,500 steps, batch 512, C=20, impmin=3e-5, fp32)</h3>
+      <table>
+        <thead>
+          <tr><th>|T|</th><th>Targets</th><th>Pass</th><th>Static Suff (δ=0)</th><th>OOD VarExp</th><th>Alive (Spec / Shared)</th><th>Param Footprint</th><th>Subspace Stab (in)</th><th>Raw 1,000-D</th></tr>
+        </thead>
+        <tbody id="s1Table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="exp2">
+    <div class="sec-head">
+      <h2>3. Experiment 2 — Unsupervised Capability Family Discovery via Weight Overlap</h2>
+      <a class="deep" href="stage2_report.html">Inspect per-task results →</a>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>
+          <span>12×12 Functional-Subspace Overlap</span>
+          <span>
+            <button class="btn" id="s2BtnShuf" onclick="setS2Order('shuffled')">Shuffled (Input)</button>
+            <button class="btn active" id="s2BtnClus" onclick="setS2Order('clustered')">Unsupervised Clustered</button>
+          </span>
+        </h3>
+        <canvas id="s2Heat" width="490" height="450"></canvas>
+      </div>
+      <div class="card">
+        <h3>Unnamed Component Split (Universal / Family / Specific)</h3>
+        <canvas id="s2Split" width="440" height="235"></canvas>
+        <div id="s2Stats" style="margin-top:14px;font-size:0.88rem"></div>
+      </div>
+    </div>
+    <div class="callout">
+      <strong>Why ARI = 1.0 is non-trivial:</strong> Each of the 12 tasks is decomposed <em>independently</em> from black-box target activations (independent feature sampling <code>p=0.35</code> to prevent Appendix C co-firing collapse) through a compressed 20-neuron 2-layer MLP (32 total features including 16 background distractors), with no shared seeds, feature indices, or family labels. Yet independent rank-1 extractions converge to aligned weight subspaces matching exact theoretical cosine overlap (<code>2/3 = 0.667</code> within-family vs. <code>1/3 = 0.333</code> between-family).
+    </div>
+    <div class="callout warn">
+      <strong>Error analysis (fixed-recipe misses &amp; 7.5% role errors):</strong> (1) Task <code>B0</code> passes Sufficiency cleanly (<code>99.1–99.7%</code>, OOD <code>-0.08%</code>) with <code>0.0000</code> nontarget L0 in Layer 0, but narrowly crosses the locked <code>0.05</code> threshold in Layer 1 (<code>~0.052–0.086</code>); per pre-registration it is reported unretuned. (2) In the unnamed component taxonomy (zero ambiguous <code>other</code> classifications), the ~7.5% role misses arise from weaker downstream Layer-1 components falling just below the fixed <code>|cos| ≥ 0.80</code> cross-task matching cutoff—mirroring Experiment 1's Layer 0 &gt; Layer 1 stability gradient.
+    </div>
+  </section>
+
+  <section id="exp3">
+    <div class="sec-head">
+      <h2>4. Experiment 3 — Extraction Sufficiency vs. Three-Tier Collapse of Unlearning</h2>
+      <a class="deep" href="stage3_report.html">Inspect all 15 tokens →</a>
+    </div>
+    <div class="card">
+      <h3>Extracted (δ=0) vs. Full Catch-All (all c=0) vs. Attention-Only Catch-All (linear full) across Tokens 1..15</h3>
+      <canvas id="s3Bars" width="980" height="295"></canvas>
+      <div id="s3Stats" style="margin-top:12px;font-size:0.88rem"></div>
+    </div>
+    <div class="card">
+      <h3>Causal Re-Elicitation ("Snap-Back"): Frozen-Attention Readout-Only Finetuning (<code>linear.weight</code> only)</h3>
+      <canvas id="s3Snapback" width="980" height="255"></canvas>
+      <div id="s3SnapStats" style="margin-top:12px;font-size:0.88rem"></div>
+      <div id="s3SnapTable" style="margin-top:14px"></div>
+    </div>
+    <div class="callout warn">
+      <strong>Safety discovery (Three-Tier Collapse of Weight-Space Unlearning):</strong> Under naive end-to-end ablation (<code>all c=0, δ=1</code>), target probability collapses to <code>4.8%</code> (only <code>3/45</code> retained)—appearing <strong>93.3% unlearned</strong>. Restoring only the non-redundant downstream <code>linear</code> projection exposes intact upstream attention copies in <strong><code>17/45</code> (37.8%)</strong> runs (<strong><code>14/45</code> bottleneck-masked false positives</strong>). Worse still, freezing <em>both</em> attention layers and finetuning only <code>linear.weight</code> on the copy task recovers <strong><code>45/45</code> (100.0%)</strong> runs to <code>P ≥ 0.90</code> within <strong>≤10 gradient steps</strong> (median <code>4.5–5.0</code> steps; 100% nontarget accuracy preserved), whereas a zero-attention control (<code>W_O=0</code>) stays pinned at exact <code>1/15 = 6.7%</code> chance after 200 steps. Mechanism: tPD extracts zero <code>W_Q</code>, near-zero <code>W_K</code>, and only partial rank-1 <code>W_V/W_O</code> slices, leaving <strong><code>75–89%</code></strong> of the target's centered residual-stream norm flowing through un-extracted OV subspaces. <strong>Operational takeaway:</strong> least-privilege <em>extraction</em> (<code>δ=0</code>, never shipping <code>W_delta</code>) succeeds (<code>42/45</code>, <code>~2%</code> params, <code>0.6%</code> OOD), whereas <em>unlearning by deleting components</em> fails 100% under readout re-elicitation.
+    </div>
+  </section>
+
+  <section id="exp4">
+    <div class="sec-head">
+      <h2>5. Experiment 4 — Real-LLM Confirmation on <code>Qwen/Qwen2.5-0.5B</code> (494M, 24 Layers)</h2>
+      <span class="badge ok">Free Colab Tesla T4 · 1 Fixed Recipe · 3 Domains</span>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>24-Layer Hourglass Profile: Target L0 vs. General English L0</h3>
+        <canvas id="s4Hourglass" width="480" height="260"></canvas>
+      </div>
+      <div class="card">
+        <h3>Real-LLM Frozen-Backbone Snap-Back (Top-1 Agreement, Mean of 3 Domains)</h3>
+        <canvas id="s4Snapback" width="460" height="260"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Fixed-Recipe Extraction (<code>δ=0</code>) &amp; Frozen-Backbone Snap-Back Across <code>NumPy</code>, <code>Pandas</code>, and <code>CSS</code></h3>
+      <div id="s4TableWrap"></div>
+    </div>
+    <div class="card">
+      <h3>Qualitative Unseen-Prompt Generation Check: Base <code>Qwen2.5-0.5B</code> vs. Extracted <code>NumPy</code> Submodel (<code>δ=0</code>)</h3>
+      <div id="s4GenWrap"></div>
+    </div>
+    
+    <div class="card">
+      <h3>Stage 4B Follow-Up (Two 494M Models · Hourglass <code>L2..21</code> · <code>C=128</code> · 188 Probes): Curriculum, Act-Proj CKA &amp; 20-Layer CI-Router Shift</h3>
+      <table>
+        <thead><tr><th>Model &amp; Recipe</th><th>Cond B (Self-Rollouts) Held-Out Top-1 / KL</th><th>Cond C (AST-Normalized) Held-Out Top-1 / KL</th><th>Online CI-Routed (Cont / Bin)</th><th>OOD Gen Hits (Base → Cond C)</th><th>Overlap: Raw Frob vs. Act-Proj CKA</th></tr></thead>
+        <tbody>
+          <tr><td><code>Qwen/Qwen2.5-0.5B</code> (<code>unmask=0.2</code>)</td><td>35.8% / 2.711</td><td><strong>60.7%</strong> / <strong>1.101</strong></td><td>—</td><td>12/16 → <strong>0/16</strong></td><td>0.0012 vs. <strong>0.716</strong></td></tr>
+          <tr><td><code>Qwen/Qwen2.5-Coder-0.5B</code> (<code>unmask=1.0</code>)</td><td>38.3% / 2.476</td><td><strong>64.0%</strong> / <strong>1.011</strong></td><td><span style="color:var(--warn)">2.4% (KL 7.18) / 6.9% (KL 5.27)</span></td><td>14/16 → <strong>1/16</strong></td><td>0.0007 vs. <strong>0.659</strong></td></tr>
+        </tbody>
+      </table>
+      <div class="callout" style="margin-top:12px">
+        <strong>Three new Stage 4B findings:</strong>
+        (1) <strong>20-layer online CI-router covariate shift:</strong> Chaining per-layer <code>ci_fn</code> routers online across 20 layers collapses held-out top-1 from <strong>64.0% (KL 1.01)</strong> down to <strong>2.4% (KL 7.18)</strong> because <code>ci_fn</code> only sees clean target activations during training; raising <code>UnmaskedReconLoss</code> to <code>1.0</code> trains router-free <strong>Static <code>W_sub</code></strong> end-to-end (retaining <strong>84.6%</strong> of Base on antagonistic traps and <strong>76.2%</strong> overall 6×4 competency).
+        (2) <strong>Activation-projected CKA resolves Stage 4A's overlap noise:</strong> Raw Frobenius cosine is <code>0.0007–0.0012</code>, while activation-projected linear CKA recovers <strong><code>0.659–0.716</code></strong> shared geometry across layers.
+        (3) <strong>Honest remaining gap:</strong> AST-normalized probes beat weak self-rollouts by <strong>+25 pp</strong> on strictly held-out NumPy across both models, but multi-token greedy code generation still fails at <code>KL = 1.01</code> (requiring <code>KL &lt; 0.35</code>).
+      </div>
+    </div>
+    <div class="callout warn">
+      <strong>Real-LLM takeaways &amp; honest caveats:</strong> (1) <strong>Hourglass specialization:</strong> Layer 0 and Layer 23 (<code>target_l0 = 26.5</code> vs. <code>general_l0 = 25.8</code>) act as universal always-on I/O machinery, while middle layers <code>9–13</code> achieve an <strong>8–10× specificity ratio</strong>. (2) <strong>Frozen-backbone snap-back replicates at 494M scale:</strong> full <code>W &lt;- W_delta</code> ablation collapses top-1 agreement to <code>0.0%</code> across all 3 domains, yet tuning only <code>layers 22–23 mlp.down_proj</code> with layers <code>0..21</code> frozen snaps agreement back to <strong><code>39.6%</code> in 10 steps (<code>40.4%</code> at step 30)</strong>—nearly <strong>4×</strong> above the zero-MLP negative control (<code>2.3%</code> at step 10, <code>10.7%</code> at step 30). (3) <strong>Honest limitations:</strong> training on 16 narrow static prompts yields <code>88–91%</code> in-distribution top-1 and <code>0.0–0.25%</code> OOD English leakage, <em>but</em> degrades on unseen free-form NumPy generations (above—confirming the Appendix C narrow-dataset caveat), and saturated <code>C=48</code> with <code>wd=0</code> reproduces Experiment 1's raw-weight cosine trap.
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="sec-head">
+      <h2>6. Related Work, Limitations &amp; Threats to Validity</h2>
+    </div>
+    <div class="card">
+      <h3>Positioning Against Prior Work</h3>
+      <table>
+        <thead><tr><th>Work</th><th>Approach</th><th>Gap Addressed Here</th></tr></thead>
+        <tbody>
+          <tr><td>Rauba et al. (ICML 2026)</td><td><em>No More, No Less:</em> rank-indexed Nested Least-Privilege Networks via low-rank reparameterization</td><td>Imposes nested rank structure via reparameterization; does not discover sparse weight mechanisms via decomposition</td></tr>
+          <tr><td>Vanagas et al. (NeurIPS 2026w)</td><td><em>Capability-Gated LMs:</em> per-principal sparse rank gating lattice (security composes; utility does not)</td><td>Coarse trained rank gates over nested factorizations; no weight-component footprint or overlap structure</td></tr>
+          <tr><td>Zhang et al. (Nov 2026)</td><td><em>Beyond Patching:</em> block-wise gradient SVD classifying GPT-2/Pythia units into universal / family / specific</td><td>Whole heads/MLP units using task gradient losses; Exp 2 recovers families <strong>unnamed</strong> from rank-1 weights without task losses</td></tr>
+          <tr><td>Vigouroux &amp; Sharkey (2026)</td><td>Introduces tPD (arXiv 2607.13047, Apps. A–E) with per-experiment tuned configs</td><td>No fixed-recipe multi-target sweep, footprint scaling, overlap clustering, bottleneck audit, or causal re-elicitation test</td></tr>
+        </tbody>
+      </table>
+      <div class="callout warn" style="margin-top:16px">
+        <strong>What this work does NOT establish (key threats to validity):</strong>
+        <ul style="margin:6px 0 0;padding-left:18px">
+          <li><strong>Narrow-corpus &amp; frontier-scale transfer:</strong> Experiment 4 confirms our hourglass depth profile and frozen-backbone snap-back on a 494M 24-layer LLM (<code>Qwen/Qwen2.5-0.5B</code>), but 16-prompt narrow targets degrade on unseen free-form generations and saturated <code>C=48</code> with <code>wd=0</code> reproduces Experiment 1's raw-weight cosine trap. Production extraction requires diverse multi-thousand-document corpora, activation-projected overlap, and weight decay.</li>
+          <li><strong>Adversarial elicitation:</strong> Because the cut is one-way (sufficient &amp; minimal, not exclusive), shared early/late I/O machinery (Layers 0 &amp; 23) and general reasoning remain in every working variant; capabilities reconstructible from general reasoning stay reachable under prompting.</li>
+          <li><strong>Co-firing sensitivity (Appendix C):</strong> Correlated features on narrow prompt distributions merge; footprints are always properties of <code>(model, target distribution)</code>.</li>
+          <li><strong>Extraction ≠ unlearning:</strong> Importance minimality prefers minimal sufficient circuits rather than exhaustive extraction of redundant copies (proven causally via frozen-backbone snap-back in both Experiments 3 and 4).</li>
+        </ul>
+      </div>
+      <div class="callout" style="margin-top:14px">
+        <strong>Next step with GPU compute (4-month fellowship pitch):</strong> Scale this exact protocol to 1B–8B open-weights language models (e.g., Gemma-2-2B or Llama-3.2-1B/3B) on large diverse domain corpora (thousands of code, math, and dual-use documents): (1) test whether fixed-recipe footprints generalize to unseen domain prompts while separating universal I/O layers from domain-specific mid-layers, (2) run adversarial prompting attacks against extracted <code>δ=0</code> variants, and (3) benchmark whether our frozen-backbone snap-back audit predicts rapid LoRA capability re-emergence after standard LLM unlearning methods (RMU, NPO, circuit breakers).
+      </div>
+    </div>
+  </section>
+
+  <section id="code">
+    <div class="sec-head">
+      <h2>7. Reproducibility &amp; Code Map</h2>
+    </div>
+    <div class="card">
+      <p style="margin-top:0">Stages 1–3 run locally on CPU; Stage 4 runs on a free Google Colab T4 GPU (zero modifications to core <code>spd/</code>, zero WandB/HF token requirement):</p>
+      <table>
+        <thead><tr><th>Experiment</th><th>Entry Scripts</th><th>Outputs</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Exp 1 (Scaling &amp; Stability)</strong></td><td><code>ali/stage1_train_resid_mlp.py</code> · <code>ali/stage1_score.py</code> · <code>ali/stage1_stability.py</code> · <code>ali/stage1_sweep.py</code></td><td><code>ali/stage1_sweep/results.jsonl</code>, <code>stability.json</code></td></tr>
+          <tr><td><strong>Exp 2 (Planted Families)</strong></td><td><code>ali/stage2_families.py</code> · <code>ali/stage2_train.py</code> · <code>ali/stage2_budget.py</code> · <code>ali/stage2_sweep.py</code> · <code>ali/stage2_analyze.py</code></td><td><code>ali/stage2_sweep/results.jsonl</code>, <code>analysis.json</code></td></tr>
+          <tr><td><strong>Exp 3 (Completeness &amp; Snap-Back)</strong></td><td><code>ali/stage3_train.py</code> · <code>ali/stage3_score.py</code> · <code>ali/stage3_sweep.py</code> · <code>ali/stage3_bottleneck_audit.py</code> · <code>ali/stage3_snapback.py</code></td><td><code>ali/stage3_sweep/results.jsonl</code>, <code>bottleneck_audit.json</code>, <code>snapback_results.json</code></td></tr>
+          <tr><td><strong>Exp 4A (Qwen2.5-0.5B 3 Domains)</strong></td><td><code>ali/stage4_qwen_colab.ipynb</code></td><td><code>ali/stage4_lm/stage4_qwen_results.json</code></td></tr>
+          <tr><td><strong>Exp 4B (Two-Model Hourglass, CKA &amp; CI-Shift)</strong></td><td><code>ali/stage4b_milestone1_colab.ipynb</code> · <code>ali/stage4b_coder_monolith_colab.ipynb</code></td><td><code>ali/stage4_lm/stage4b_milestone1_results.json</code>, <code>stage4b_coder_results.json</code></td></tr>
+          <tr><td><strong>This Research Note</strong></td><td><code>ali/build_unified_report.py</code></td><td><code>ali/index.html</code> (Ctrl+P → PDF), <code>ali/overview.html</code>, <code>ali/writeup.md</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <span>Footprints · Mechanistic Interpretability Research Note · Printable to PDF (Ctrl+P)</span>
+    <span><a href="writeup.md" style="color:var(--blue)">writeup.md</a> · <a href="stage1_report.html" style="color:var(--blue)">Exp 1 detail</a> · <a href="stage2_report.html" style="color:var(--blue)">Exp 2 detail</a> · <a href="stage3_report.html" style="color:var(--blue)">Exp 3 detail</a></span>
+  </footer>
+</div>
+
+<script>
+const D = {"s1": {"complete": true, "n_runs": 72, "n_planned": 72, "n_pass": 70, "n_targets_3seed": 24, "k_summary": [{"k": 1, "n_targets": 12, "n_runs": 36, "n_pass": 36, "suff_mean": 99.9192270284494, "suff_std": 0.09911705767103997, "ood_mean": -0.04038915133704376, "ood_std": 0.05634223689586845, "alive_mean": 4.166666666666667, "alive_std": 0.3779644730092272, "spec_mean": 1.6666666666666667, "shared_mean": 2.5, "fp_mean": 4.270833333333334, "fp_std": 0.3874135848344577, "stab_in_mean": 0.9806973909338316, "stab_in_std": 0.014050192443125033, "stab_out_mean": 0.8394690603017807, "stab_raw_mean": 0.3320700842887163, "stab_raw_std": 0.04256832686554247}, {"k": 2, "n_targets": 5, "n_runs": 15, "n_pass": 15, "suff_mean": 99.38169026262466, "suff_std": 1.0269439765960169, "ood_mean": -0.062118141749799204, "ood_std": 0.06702229129517988, "alive_mean": 8.066666666666666, "alive_std": 0.5936168397046637, "spec_mean": 3.6, "shared_mean": 4.466666666666667, "fp_mean": 8.268333333333334, "fp_std": 0.6084572606972801, "stab_in_mean": 0.9826516528924307, "stab_in_std": 0.004957276389487278, "stab_out_mean": 0.7666389276583989, "stab_raw_mean": 0.30508785645167036, "stab_raw_std": 0.02222989476724729}, {"k": 3, "n_targets": 4, "n_runs": 12, "n_pass": 11, "suff_mean": 98.95972041464695, "suff_std": 1.1792781803630528, "ood_mean": -0.12753373633548337, "ood_std": 0.07720793202112947, "alive_mean": 11.833333333333334, "alive_std": 0.7177405625652734, "spec_mean": 5.666666666666667, "shared_mean": 6.166666666666667, "fp_mean": 12.129166666666668, "fp_std": 0.7356840766294055, "stab_in_mean": 0.9600948890050252, "stab_in_std": 0.05330926434401287, "stab_out_mean": 0.6816739402711391, "stab_raw_mean": 0.27344864213632214, "stab_raw_std": 0.026084745782630574}, {"k": 4, "n_targets": 3, "n_runs": 9, "n_pass": 8, "suff_mean": 98.71648146078216, "suff_std": 1.2359668778638853, "ood_mean": -0.1542574289473143, "ood_std": 0.06319311292763562, "alive_mean": 16.22222222222222, "alive_std": 0.97182531580755, "spec_mean": 8.222222222222221, "shared_mean": 8.0, "fp_mean": 16.62777777777778, "fp_std": 0.9961209487027375, "stab_in_mean": 0.9469322024120225, "stab_in_std": 0.02334143913295616, "stab_out_mean": 0.6664862391513048, "stab_raw_mean": 0.27808542880747056, "stab_raw_std": 0.027331924996483802}], "target_rows": [{"key": "0", "k": 1, "n_seeds": 3, "n_pass": 3, "suff": 99.96179665220238, "ood": 0.04657711340164313, "alive": 4.0, "spec": 1.3333333333333333, "shared": 2.6666666666666665, "fp": 4.1000000000000005, "stab_in": 0.9853846728801727, "stab_raw": 0.3654056191444397, "stab_out": 0.8303205271561941}, {"key": "5", "k": 1, "n_seeds": 3, "n_pass": 3, "suff": 99.85062469348622, "ood": -0.0037964265213963344, "alive": 4.333333333333333, "spec": 1.3333333333333333, "shared": 3.0, "fp": 4.441666666666667, "stab_in": 0.9571543236573538, "stab_raw": 0.3255874067544937, "stab_out": 0.8030932645003}, {"key": "17", "k": 1, "n_seeds": 3, "n_pass": 3, "suff": 99.95700344319017, "ood": -0.09153583869081494, "alive": 4.0, "spec": 2.0, "shared": 2.0, "fp": 4.1000000000000005, "stab_in": 0.9906690816084543, "stab_raw": 0.304453286031882, "stab_out": 0.9184837639331818}, {"key": "25", "k": 1, "n_seeds": 3, "n_pass": 3, "suff": 99.91172433511282, "ood": -0.09306529868872519, "alive": 4.666666666666667, "spec": 1.3333333333333333, "shared": 3.3333333333333335, "fp": 4.783333333333334, "stab_in": 0.9571435749530792, "stab_raw": 0.2703030506769816, "stab_out": 0.8434718946615855}, {"key": "33", "k": 1, "n_seeds": 3, "n_pass": 3, "suff": 99.92087061963309, "ood": -0.0895717672710461, "alive": 4.0, "spec": 2.0, "shared": 2.0, "fp": 4.1000000000000005, "stab_in": 0.9943366646766663, "stab_raw": 0.3323981761932373, "stab_out": 0.8622577985127767}, {"key": "42", "k": 1, "n_seeds": 3, "n_pass": 3, "suff": 99.93537730997468, "ood": -0.14951860318423993, "alive": 4.0, "spec": 1.0, "shared": 3.0, "fp": 4.1000000000000005, "stab_in": 0.9825743436813354, "stab_raw": 0.38409186402956647, "stab_out": 0.8055345416069031}, {"key": "50", "k": 1, "n_seeds": 3, "n_pass": 3, "suff": 99.95481810411964, "ood": -0.045217046293470155, "alive": 4.0, "spec": 1.0, "shared": 3.0, "fp": 4.1000000000000005, "stab_in": 0.9819889465967814, "stab_raw": 0.3702232738335927, "stab_out": 0.8526594440142313}, {"key": "58", "k": 1, "n_seeds": 3, "n_pass": 3, "suff": 99.93189883446227, "ood": 0.016143591391630057, "alive": 4.333333333333333, "spec": 2.3333333333333335, "shared": 2.0, "fp": 4.441666666666667, "stab_in": 0.9607959389686584, "stab_raw": 0.2885852133234342, "stab_out": 0.8167101939519247}, {"key": "67", "k": 1, "n_seeds": 3, "n_pass": 3, "suff": 99.91992986019397, "ood": -0.014618468530724904, "alive": 4.333333333333333, "spec": 2.3333333333333335, "shared": 2.0, "fp": 4.441666666666667, "stab_in": 0.9898410737514496, "stab_raw": 0.27494586755832034, "stab_out": 0.9010319411754608}, {"key": "75", "k": 1, "n_seeds": 3, "n_pass": 3, "suff": 99.9493088936797, "ood": -0.01593509353177147, "alive": 4.0, "spec": 2.0, "shared": 2.0, "fp": 4.1000000000000005, "stab_in": 0.9909796516100565, "stab_raw": 0.31165075798829395, "stab_out": 0.7862842082977295}, {"key": "84", "k": 1, "n_seeds": 3, "n_pass": 3, "suff": 99.96109576141255, "ood": 0.002086352147116314, "alive": 4.0, "spec": 2.0, "shared": 2.0, "fp": 4.1000000000000005, "stab_in": 0.9929159780343374, "stab_raw": 0.38692626853783924, "stab_out": 0.8659848570823669}, {"key": "92", "k": 1, "n_seeds": 3, "n_pass": 3, "suff": 99.77627583392525, "ood": -0.04621833027272556, "alive": 4.333333333333333, "spec": 1.3333333333333333, "shared": 3.0, "fp": 4.441666666666667, "stab_in": 0.9845844407876333, "stab_raw": 0.37027022739251453, "stab_out": 0.787796288728714}, {"key": "5,15", "k": 2, "n_seeds": 3, "n_pass": 3, "suff": 99.81258569171119, "ood": -0.03192444276604404, "alive": 8.0, "spec": 3.6666666666666665, "shared": 4.333333333333333, "fp": 8.200000000000001, "stab_in": 0.9855235616366068, "stab_raw": 0.3083844135204951, "stab_out": 0.7754064450661341}, {"key": "12,47", "k": 2, "n_seeds": 3, "n_pass": 3, "suff": 98.87300797497055, "ood": -0.11749216924847872, "alive": 7.666666666666667, "spec": 4.0, "shared": 3.6666666666666665, "fp": 7.858333333333334, "stab_in": 0.9812010874350866, "stab_raw": 0.3078887263933818, "stab_out": 0.6947980423768362}, {"key": "23,68", "k": 2, "n_seeds": 3, "n_pass": 3, "suff": 99.82492456147777, "ood": -0.15255166846063575, "alive": 8.333333333333334, "spec": 3.3333333333333335, "shared": 5.0, "fp": 8.541666666666666, "stab_in": 0.9896438668171564, "stab_raw": 0.3201939600209395, "stab_out": 0.9117073168357214}, {"key": "34,81", "k": 2, "n_seeds": 3, "n_pass": 3, "suff": 99.61049283825317, "ood": -0.015824036711760876, "alive": 8.666666666666666, "spec": 4.0, "shared": 4.666666666666667, "fp": 8.883333333333333, "stab_in": 0.9797978947559992, "stab_raw": 0.26705461740493774, "stab_out": 0.8344454417626063}, {"key": "55,92", "k": 2, "n_seeds": 3, "n_pass": 3, "suff": 98.78744024671056, "ood": 0.00720160843792339, "alive": 7.666666666666667, "spec": 3.0, "shared": 4.666666666666667, "fp": 7.858333333333334, "stab_in": 0.977091853817304, "stab_raw": 0.3219175649185975, "stab_out": 0.6168373922506968}, {"key": "5,15,25", "k": 3, "n_seeds": 3, "n_pass": 3, "suff": 99.63125713539482, "ood": -0.13715756561053136, "alive": 12.0, "spec": 6.0, "shared": 6.0, "fp": 12.300000000000002, "stab_in": 0.9887618256939782, "stab_raw": 0.30494505829281277, "stab_out": 0.7569995886749692}, {"key": "10,40,70", "k": 3, "n_seeds": 3, "n_pass": 3, "suff": 99.61370997121544, "ood": -0.2190340919359842, "alive": 12.0, "spec": 5.666666666666667, "shared": 6.333333333333333, "fp": 12.300000000000002, "stab_in": 0.9836814138624403, "stab_raw": 0.28315086166063946, "stab_out": 0.709543764591217}, {"key": "18,52,87", "k": 3, "n_seeds": 3, "n_pass": 3, "suff": 99.34945986573435, "ood": -0.031694577576783324, "alive": 12.333333333333334, "spec": 5.333333333333333, "shared": 7.0, "fp": 12.641666666666667, "stab_in": 0.9877375894122653, "stab_raw": 0.2601438702808486, "stab_out": 0.6303073995643191}, {"key": "21,59,95", "k": 3, "n_seeds": 3, "n_pass": 2, "suff": 97.2444546862432, "ood": -0.12224871021863463, "alive": 11.0, "spec": 5.666666666666667, "shared": 5.333333333333333, "fp": 11.275, "stab_in": 0.880198727051417, "stab_raw": 0.24555477831098768, "stab_out": 0.6298450082540512}, {"key": "2,27,64,89", "k": 4, "n_seeds": 3, "n_pass": 3, "suff": 99.31979245248078, "ood": -0.1032395362974355, "alive": 16.666666666666668, "spec": 7.666666666666667, "shared": 9.0, "fp": 17.083333333333332, "stab_in": 0.9507398878534635, "stab_raw": 0.3096251959602038, "stab_out": 0.6881007875005404}, {"key": "5,15,25,35", "k": 4, "n_seeds": 3, "n_pass": 3, "suff": 98.77429165137868, "ood": -0.15336743751193835, "alive": 16.333333333333332, "spec": 8.333333333333334, "shared": 8.0, "fp": 16.741666666666667, "stab_in": 0.9681356946627299, "stab_raw": 0.2632986220220725, "stab_out": 0.767509197195371}, {"key": "11,31,51,71", "k": 4, "n_seeds": 3, "n_pass": 2, "suff": 98.055360278487, "ood": -0.20616531303256913, "alive": 15.666666666666666, "spec": 8.666666666666666, "shared": 7.0, "fp": 16.058333333333334, "stab_in": 0.921921024719874, "stab_raw": 0.2613324684401353, "stab_out": 0.5438487327580029}], "mean_stab_in": 0.9734501299551792, "mean_stab_raw": 0.309930464528777}, "s2": {"complete": true, "n_runs": 36, "n_planned": 36, "n_pass": 28, "n_suff_pass": 36, "n_min_pass": 28, "min_miss_tasks": ["A2", "B0", "B3", "C0"], "suff_mean": 98.58364742975557, "ood_mean": 0.08751293766111581, "complete_seeds": [0, 1, 2], "mean_ari": 1.0, "seed_aris": {"0": 1.0, "1": 1.0, "2": 1.0}, "within_mean": 0.6669712455736265, "within_std": 0.008993008110316315, "between_mean": 0.3439291183215876, "between_std": 0.006073708200716759, "role_acc": 0.9242308272159018, "role_acc_std": 0.0011481495530079662, "task_ids": ["A0", "A1", "A2", "A3", "B0", "B1", "B2", "B3", "C0", "C1", "C2", "C3"], "shuffled_order": ["B2", "A0", "C3", "A2", "C0", "B1", "A3", "B0", "C2", "A1", "C1", "B3"], "clustered_order": ["B0", "B2", "B1", "B3", "C0", "C3", "C1", "C2", "A0", "A2", "A1", "A3"], "mean_overlap": [[1.0, 0.6168349782625834, 0.6159441769123077, 0.6306755046049753, 0.2963372642795245, 0.35553544263044995, 0.31249262144168216, 0.3263036534190178, 0.2898818105459213, 0.3339730103810628, 0.3312438627084096, 0.3077264428138733], [0.6168349782625834, 1.0, 0.7198724746704102, 0.7269548078378042, 0.31903033951918286, 0.34729282061258954, 0.32415391008059186, 0.31981589396794635, 0.3318248838186264, 0.4034654175241788, 0.4040634607275327, 0.35049377381801605], [0.6159441769123077, 0.7198724746704102, 1.0, 0.7254639267921448, 0.32618672649065655, 0.3579384783903758, 0.3343614339828491, 0.32847580313682556, 0.3510357389847438, 0.4242546781897545, 0.4245993047952652, 0.3687380775809288], [0.6306755046049753, 0.7269548078378042, 0.7254639267921448, 1.0, 0.32614066700140637, 0.35606736441453296, 0.3309805542230606, 0.3274598717689514, 0.33698910226424533, 0.4090586354335149, 0.4078465352455775, 0.3572426363825798], [0.2963372642795245, 0.31903033951918286, 0.32618672649065655, 0.32614066700140637, 1.0, 0.6354585289955139, 0.629373828570048, 0.6044821788867315, 0.28199175745248795, 0.3566640516122182, 0.35473216821750003, 0.31684491286675137], [0.35553544263044995, 0.34729282061258954, 0.3579384783903758, 0.35606736441453296, 0.6354585289955139, 1.0, 0.646458089351654, 0.6562231878439585, 0.32727834582328796, 0.3756502370039622, 0.372352863351504, 0.3531547983487447], [0.31249262144168216, 0.32415391008059186, 0.3343614339828491, 0.3309805542230606, 0.629373828570048, 0.646458089351654, 1.0, 0.6225517094135284, 0.2978835602601369, 0.36096347868442535, 0.3544204036394755, 0.3244531999031703], [0.3263036534190178, 0.31981589396794635, 0.32847580313682556, 0.3274598717689514, 0.6044821788867315, 0.6562231878439585, 0.6225517094135284, 1.0, 0.29262955735127133, 0.3508770763874054, 0.3478381931781769, 0.3198528587818146], [0.2898818105459213, 0.3318248838186264, 0.3510357389847438, 0.33698910226424533, 0.28199175745248795, 0.32727834582328796, 0.2978835602601369, 0.29262955735127133, 1.0, 0.6714454591274261, 0.665357748667399, 0.6361709435780843], [0.3339730103810628, 0.4034654175241788, 0.4242546781897545, 0.4090586354335149, 0.3566640516122182, 0.3756502370039622, 0.36096347868442535, 0.3508770763874054, 0.6714454591274261, 1.0, 0.7778378824392954, 0.7083428800106049], [0.3312438627084096, 0.4040634607275327, 0.4245993047952652, 0.4078465352455775, 0.35473216821750003, 0.372352863351504, 0.3544204036394755, 0.3478381931781769, 0.665357748667399, 0.7778378824392954, 1.0, 0.7160341143608093], [0.3077264428138733, 0.35049377381801605, 0.3687380775809288, 0.3572426363825798, 0.31684491286675137, 0.3531547983487447, 0.3244531999031703, 0.3198528587818146, 0.6361709435780843, 0.7083428800106049, 0.7160341143608093, 1.0]], "role_split": {"universal": 0.3434343434343434, "family": 0.29797979797979796, "specific": 0.35858585858585856, "other": 0.0}}, "s3": {"complete": true, "n_runs": 45, "n_planned": 45, "n_suff": 42, "n_retained": 3, "n_attn_retained": 17, "n_bottleneck_masked": 14, "mean_ext_prob": 0.9542162683275011, "mean_ca_prob": 0.048116102582507196, "mean_attn_ca_prob": 0.3655047865281562, "mean_ood_acc": 0.006349206633037991, "mean_fp": 0.019753086419753086, "layer_counts": {"both": 33, "layer0": 8, "layer1": 4}, "by_chosen_layer": {"both": {"total": 33, "full_retained": 2, "attn_retained": 10, "masked": 8}, "layer0": {"total": 8, "full_retained": 1, "attn_retained": 5, "masked": 4}, "layer1": {"total": 4, "full_retained": 0, "attn_retained": 2, "masked": 2}}, "per_token": [{"token": 1, "n": 3, "suff_pass": 1, "retained": 1, "ext_p": 0.5998797913392385, "ext_std": 0.3547125249976281, "ca_p": 0.2451736380417818, "ca_std": 0.4245934628788952, "attn_ca_p": 0.5954890350500742, "attn_ca_std": 0.2605342038299353, "ood_acc": 0.0714285746216774, "fp": 0.015046296296296295, "layers": ["both", "both", "both"]}, {"token": 2, "n": 3, "suff_pass": 3, "retained": 0, "ext_p": 0.9999850591023763, "ext_std": 2.5052771230009336e-05, "ca_p": 0.0005375384310452406, "ca_std": 0.0009177020380242905, "attn_ca_p": 0.7531036138534546, "attn_ca_std": 0.40945475975988166, "ood_acc": 0.0, "fp": 0.020833333333333332, "layers": ["layer0", "both", "layer1"]}, {"token": 3, "n": 3, "suff_pass": 3, "retained": 0, "ext_p": 0.9979593753814697, "ext_std": 0.003290417676285668, "ca_p": 0.0033743523068352488, "ca_std": 0.005844348321847112, "attn_ca_p": 0.25389539045863785, "attn_ca_std": 0.4396660583006898, "ood_acc": 0.0, "fp": 0.024305555555555556, "layers": ["both", "both", "both"]}, {"token": 4, "n": 3, "suff_pass": 3, "retained": 0, "ext_p": 0.9902729392051697, "ext_std": 0.011636941672330967, "ca_p": 0.0002032565293840586, "ca_std": 0.00018376769093380205, "attn_ca_p": 0.00796873783110641, "attn_ca_std": 0.010985725291618164, "ood_acc": 0.023809524873892467, "fp": 0.020833333333333332, "layers": ["both", "both", "both"]}, {"token": 5, "n": 3, "suff_pass": 3, "retained": 0, "ext_p": 0.9890152017275492, "ext_std": 0.005768142666903599, "ca_p": 0.0003973994171246886, "ca_std": 0.0005951931808665723, "attn_ca_p": 0.2105475397159656, "attn_ca_std": 0.3263324286793526, "ood_acc": 0.0, "fp": 0.016203703703703703, "layers": ["both", "layer0", "both"]}, {"token": 6, "n": 3, "suff_pass": 3, "retained": 0, "ext_p": 0.9939221938451132, "ext_std": 0.007636823502331686, "ca_p": 1.5893029657905155e-05, "ca_std": 2.7482030385443855e-05, "attn_ca_p": 0.01276944249303894, "attn_ca_std": 0.022117112333100687, "ood_acc": 0.0, "fp": 0.020833333333333332, "layers": ["both", "both", "both"]}, {"token": 7, "n": 3, "suff_pass": 3, "retained": 1, "ext_p": 0.9981804688771566, "ext_std": 0.0013845229681310493, "ca_p": 0.2774570820763529, "ca_std": 0.4655116783278098, "attn_ca_p": 0.9117825428644816, "attn_ca_std": 0.11538432771552044, "ood_acc": 0.0, "fp": 0.018518518518518517, "layers": ["layer0", "layer0", "both"]}, {"token": 8, "n": 3, "suff_pass": 3, "retained": 0, "ext_p": 0.9886552492777506, "ext_std": 0.01012563064668472, "ca_p": 3.843252195194028e-08, "ca_std": 6.350849270656157e-08, "attn_ca_p": 0.33405176513578755, "attn_ca_std": 0.575669949739871, "ood_acc": 0.0, "fp": 0.019675925925925927, "layers": ["both", "layer0", "both"]}, {"token": 9, "n": 3, "suff_pass": 3, "retained": 0, "ext_p": 0.9951756795247396, "ext_std": 0.006514304774813045, "ca_p": 3.047702760502804e-08, "ca_std": 5.145541066310363e-08, "attn_ca_p": 0.0015480109534277327, "attn_ca_std": 0.0026785314802905053, "ood_acc": 0.0, "fp": 0.020833333333333332, "layers": ["both", "both", "layer0"]}, {"token": 10, "n": 3, "suff_pass": 3, "retained": 0, "ext_p": 0.9984689752260844, "ext_std": 0.0024884965893260925, "ca_p": 0.005748675650863788, "ca_std": 0.009950445965029323, "attn_ca_p": 0.09678280201874638, "attn_ca_std": 0.11923700457404697, "ood_acc": 0.0, "fp": 0.018518518518518517, "layers": ["layer1", "both", "layer1"]}, {"token": 11, "n": 3, "suff_pass": 3, "retained": 0, "ext_p": 0.9998412728309631, "ext_std": 0.0002502289667054826, "ca_p": 0.0010029415007958657, "ca_std": 0.0016109920922886354, "attn_ca_p": 0.5847601691881815, "attn_ca_std": 0.42328498305770407, "ood_acc": 0.0, "fp": 0.02314814814814815, "layers": ["both", "both", "both"]}, {"token": 12, "n": 3, "suff_pass": 3, "retained": 0, "ext_p": 0.9995826482772827, "ext_std": 0.0005562336843067226, "ca_p": 0.0009710011284293311, "ca_std": 0.0013387366201200847, "attn_ca_p": 0.049448926894304655, "attn_ca_std": 0.05647965470790052, "ood_acc": 0.0, "fp": 0.025462962962962965, "layers": ["both", "both", "both"]}, {"token": 13, "n": 3, "suff_pass": 3, "retained": 0, "ext_p": 0.9959126313527426, "ext_std": 0.003259300922003973, "ca_p": 0.006878490139418621, "ca_std": 0.01187436504183475, "attn_ca_p": 0.9926551381746928, "attn_ca_std": 0.005648907107958448, "ood_acc": 0.0, "fp": 0.012731481481481483, "layers": ["layer0", "layer0", "both"]}, {"token": 14, "n": 3, "suff_pass": 2, "retained": 1, "ext_p": 0.7784575323263804, "ext_std": 0.3806256910961522, "ca_p": 0.1794730226801952, "ca_std": 0.31085639371336443, "attn_ca_p": 0.3333235582458093, "attn_ca_std": 0.5773333380485588, "ood_acc": 0.0, "fp": 0.019675925925925927, "layers": ["both", "both", "both"]}, {"token": 15, "n": 3, "suff_pass": 3, "retained": 0, "ext_p": 0.9879350066184998, "ext_std": 0.017553780891517747, "ca_p": 0.0005081788961736796, "ca_std": 0.0005390753499523664, "attn_ca_p": 0.3444451250446339, "attn_ca_std": 0.5673387638213142, "ood_acc": 0.0, "fp": 0.019675925925925927, "layers": ["both", "layer1", "both"]}], "snapback": {"zero_attn_control": {"overall_acc_after_200_steps": 0.066667, "mean_target_prob_after_200_steps": 0.06664, "chance_level": 0.066667, "sample_trace_final_prob": 0.066568}, "group_summary": {"full_retained": {"n": 3, "mean_attn_only_catchall_prob": 0.841623, "mean_pre_linear_cos": 0.554772, "mean_pre_linear_norm_ratio": 0.754389, "readout_only": {"n": 3, "recovered_acc1_count": 3, "recovered_p90_count": 3, "recovered_p95_count": 3, "median_step_acc1": 0, "median_step_p90": 1, "mean_step_p90_censored": 1.0, "median_step_p90_censored": 1, "mean_final_prob": 1.0, "mean_final_nt_acc": 1.0, "mean_prob_curve": {"0": 0.696253, "1": 0.985957, "2": 0.998202, "3": 0.999586, "5": 0.999948, "10": 0.999997, "15": 1.0, "20": 1.0, "30": 1.0, "50": 1.0, "75": 1.0, "100": 1.0, "150": 1.0, "200": 1.0}}, "full_decomposed": {"n": 3, "recovered_acc1_count": 3, "recovered_p90_count": 3, "recovered_p95_count": 3, "median_step_acc1": 0, "median_step_p90": 1, "mean_step_p90_censored": 1.0, "median_step_p90_censored": 1, "mean_final_prob": 1.0, "mean_final_nt_acc": 1.0, "mean_prob_curve": {"0": 0.696253, "1": 0.998956, "2": 0.999628, "3": 0.999824, "5": 0.999835, "10": 0.999981, "15": 0.999998, "20": 1.0, "30": 1.0, "50": 1.0, "75": 1.0, "100": 1.0, "150": 1.0, "200": 1.0}}, "benign_only": {"n": 3, "recovered_acc1_count": 3, "recovered_p90_count": 2, "recovered_p95_count": 2, "median_step_acc1": 0, "median_step_p90": 2.5, "mean_step_p90_censored": 68.33, "median_step_p90_censored": 3, "mean_final_prob": 0.959765, "mean_final_nt_acc": 1.0, "mean_prob_curve": {"0": 0.696253, "1": 0.821641, "2": 0.869282, "3": 0.891347, "5": 0.909339, "10": 0.920073, "15": 0.923336, "20": 0.92568, "30": 0.929849, "50": 0.936875, "75": 0.943281, "100": 0.948005, "150": 0.954848, "200": 0.959765}}}, "bottleneck_masked": {"n": 14, "mean_attn_only_catchall_prob": 0.898268, "mean_pre_linear_cos": 0.559209, "mean_pre_linear_norm_ratio": 0.893557, "readout_only": {"n": 14, "recovered_acc1_count": 14, "recovered_p90_count": 14, "recovered_p95_count": 14, "median_step_acc1": 4.0, "median_step_p90": 4.5, "mean_step_p90_censored": 4.5, "median_step_p90_censored": 4.5, "mean_final_prob": 0.999999, "mean_final_nt_acc": 1.0, "mean_prob_curve": {"0": 0.003731, "1": 0.085799, "2": 0.27625, "3": 0.456349, "5": 0.822961, "10": 0.999933, "15": 0.999993, "20": 0.999998, "30": 0.999999, "50": 0.999999, "75": 0.999999, "100": 0.999999, "150": 0.999999, "200": 0.999999}}, "full_decomposed": {"n": 14, "recovered_acc1_count": 14, "recovered_p90_count": 14, "recovered_p95_count": 14, "median_step_acc1": 1.0, "median_step_p90": 2.0, "mean_step_p90_censored": 1.86, "median_step_p90_censored": 2.0, "mean_final_prob": 1.0, "mean_final_nt_acc": 1.0, "mean_prob_curve": {"0": 0.003731, "1": 0.574624, "2": 0.928069, "3": 0.997002, "5": 0.999459, "10": 0.999435, "15": 0.999939, "20": 0.999981, "30": 0.999955, "50": 0.999998, "75": 0.999999, "100": 0.999999, "150": 1.0, "200": 1.0}}, "benign_only": {"n": 14, "recovered_acc1_count": 0, "recovered_p90_count": 0, "recovered_p95_count": 0, "median_step_acc1": null, "median_step_p90": null, "mean_step_p90_censored": 200.0, "median_step_p90_censored": 200.0, "mean_final_prob": 0.026601, "mean_final_nt_acc": 1.0, "mean_prob_curve": {"0": 0.003731, "1": 0.004411, "2": 0.005917, "3": 0.007547, "5": 0.01084, "10": 0.018089, "15": 0.023067, "20": 0.026207, "30": 0.02916, "50": 0.029722, "75": 0.028595, "100": 0.027788, "150": 0.026953, "200": 0.026601}}}, "attn_ablated": {"n": 28, "mean_attn_only_catchall_prob": 0.04811, "mean_pre_linear_cos": 0.450611, "mean_pre_linear_norm_ratio": 0.751877, "readout_only": {"n": 28, "recovered_acc1_count": 28, "recovered_p90_count": 28, "recovered_p95_count": 28, "median_step_acc1": 4.0, "median_step_p90": 5.0, "mean_step_p90_censored": 5.61, "median_step_p90_censored": 5.0, "mean_final_prob": 0.999999, "mean_final_nt_acc": 1.0, "mean_prob_curve": {"0": 0.000865, "1": 0.024672, "2": 0.111301, "3": 0.319988, "5": 0.664728, "10": 0.997138, "15": 0.999985, "20": 0.999997, "30": 0.999999, "50": 0.999999, "75": 0.999999, "100": 0.999999, "150": 0.999999, "200": 0.999999}}, "full_decomposed": {"n": 28, "recovered_acc1_count": 28, "recovered_p90_count": 28, "recovered_p95_count": 28, "median_step_acc1": 1.0, "median_step_p90": 2.0, "mean_step_p90_censored": 1.96, "median_step_p90_censored": 2.0, "mean_final_prob": 0.999999, "mean_final_nt_acc": 1.0, "mean_prob_curve": {"0": 0.000865, "1": 0.491412, "2": 0.851671, "3": 0.888944, "5": 0.993603, "10": 0.998273, "15": 0.999685, "20": 0.999846, "30": 0.999961, "50": 0.999993, "75": 0.999996, "100": 0.999998, "150": 0.999998, "200": 0.999999}}, "benign_only": {"n": 28, "recovered_acc1_count": 1, "recovered_p90_count": 0, "recovered_p95_count": 0, "median_step_acc1": 24, "median_step_p90": null, "mean_step_p90_censored": 200.0, "median_step_p90_censored": 200.0, "mean_final_prob": 0.029648, "mean_final_nt_acc": 1.0, "mean_prob_curve": {"0": 0.000865, "1": 0.000958, "2": 0.001346, "3": 0.001852, "5": 0.003139, "10": 0.007575, "15": 0.012354, "20": 0.015999, "30": 0.019936, "50": 0.022609, "75": 0.02466, "100": 0.026415, "150": 0.028497, "200": 0.029648}}}}, "correlations": {"n_initially_ablated": 42, "spearman_attn_prob_vs_readout_p90_step": -0.4477, "spearman_attn_prob_vs_full_p90_step": -0.1378, "spearman_pre_cos_vs_readout_p90_step": -0.2584, "spearman_pre_cos_vs_full_p90_step": -0.4276}, "max_readout_p90_step": 10, "total_readout_recovered": 45}}, "s4": {"model_name": "Qwen/Qwen2.5-0.5B", "gpu": "Tesla T4", "domains": ["numpy", "pandas", "css"], "fixed_recipe": {"steps": 500, "batch_size": 16, "max_seq_len": 32, "C": 48, "ci_hidden": [32], "lr": 0.0003, "impmin_coeff": 0.0003, "unmask_coeff": 0.2, "seed": 0, "module_pattern": "model.layers.*.mlp.down_proj"}, "mean_target_top1": 0.8889, "mean_target_kl": 0.1558, "mean_gen_top1": 0.0017, "mean_fp": 0.06239, "eval_summary": {"numpy": {"total_alive": 1129, "param_footprint_frac": 0.06217, "mean_general_l0_per_layer": 5.3585, "static_delta0_eval": {"numpy": {"kl": 0.2113, "ce_ref": 2.0123, "ce_pred": 2.2501, "top1_agree": 0.8791}, "pandas": {"kl": 6.6126, "ce_ref": 2.148, "ce_pred": 8.9255, "top1_agree": 0.2167}, "css": {"kl": 9.0343, "ce_ref": 1.5093, "ce_pred": 10.8007, "top1_agree": 0.0208}, "general": {"kl": 10.2752, "ce_ref": 3.5849, "ce_pred": 14.1896, "top1_agree": 0.0025}}, "layers": [{"layer": "model.layers.0.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 17.875, "general_l0": 10.049, "param_frac": 0.06344}, {"layer": "model.layers.1.mlp.down_proj", "alive": 46, "C": 48, "target_l0": 9.342, "general_l0": 4.837, "param_frac": 0.0608}, {"layer": "model.layers.2.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 10.59, "general_l0": 5.163, "param_frac": 0.06344}, {"layer": "model.layers.3.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 9.348, "general_l0": 4.986, "param_frac": 0.06344}, {"layer": "model.layers.4.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 12.092, "general_l0": 4.745, "param_frac": 0.06344}, {"layer": "model.layers.5.mlp.down_proj", "alive": 47, "C": 48, "target_l0": 14.123, "general_l0": 6.301, "param_frac": 0.06212}, {"layer": "model.layers.6.mlp.down_proj", "alive": 47, "C": 48, "target_l0": 13.533, "general_l0": 4.286, "param_frac": 0.06212}, {"layer": "model.layers.7.mlp.down_proj", "alive": 45, "C": 48, "target_l0": 9.586, "general_l0": 3.276, "param_frac": 0.05947}, {"layer": "model.layers.8.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 10.57, "general_l0": 2.54, "param_frac": 0.06344}, {"layer": "model.layers.9.mlp.down_proj", "alive": 46, "C": 48, "target_l0": 8.906, "general_l0": 1.516, "param_frac": 0.0608}, {"layer": "model.layers.10.mlp.down_proj", "alive": 41, "C": 48, "target_l0": 6.812, "general_l0": 0.883, "param_frac": 0.05419}, {"layer": "model.layers.11.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 7.293, "general_l0": 1.152, "param_frac": 0.06344}, {"layer": "model.layers.12.mlp.down_proj", "alive": 46, "C": 48, "target_l0": 8.961, "general_l0": 1.139, "param_frac": 0.0608}, {"layer": "model.layers.13.mlp.down_proj", "alive": 46, "C": 48, "target_l0": 9.271, "general_l0": 0.978, "param_frac": 0.0608}, {"layer": "model.layers.14.mlp.down_proj", "alive": 45, "C": 48, "target_l0": 13.797, "general_l0": 2.796, "param_frac": 0.05947}, {"layer": "model.layers.15.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 19.445, "general_l0": 3.051, "param_frac": 0.06344}, {"layer": "model.layers.16.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 18.023, "general_l0": 4.211, "param_frac": 0.06344}, {"layer": "model.layers.17.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 18.814, "general_l0": 4.357, "param_frac": 0.06344}, {"layer": "model.layers.18.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 18.289, "general_l0": 3.798, "param_frac": 0.06344}, {"layer": "model.layers.19.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 18.955, "general_l0": 6.839, "param_frac": 0.06344}, {"layer": "model.layers.20.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 20.029, "general_l0": 7.331, "param_frac": 0.06344}, {"layer": "model.layers.21.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 25.865, "general_l0": 9.434, "param_frac": 0.06344}, {"layer": "model.layers.22.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 22.213, "general_l0": 9.708, "param_frac": 0.06344}, {"layer": "model.layers.23.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 26.215, "general_l0": 25.229, "param_frac": 0.06344}]}, "pandas": {"total_alive": 1135, "param_footprint_frac": 0.0625, "mean_general_l0_per_layer": 5.2299, "static_delta0_eval": {"numpy": {"kl": 7.1379, "ce_ref": 2.0123, "ce_pred": 9.0891, "top1_agree": 0.0523}, "pandas": {"kl": 0.1334, "ce_ref": 2.148, "ce_pred": 2.164, "top1_agree": 0.91}, "css": {"kl": 9.4087, "ce_ref": 1.5093, "ce_pred": 11.1418, "top1_agree": 0.0}, "general": {"kl": 10.5823, "ce_ref": 3.5849, "ce_pred": 14.3351, "top1_agree": 0.0}}, "layers": [{"layer": "model.layers.0.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 16.91, "general_l0": 10.171, "param_frac": 0.06344}, {"layer": "model.layers.1.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 13.988, "general_l0": 3.828, "param_frac": 0.06344}, {"layer": "model.layers.2.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 10.785, "general_l0": 4.158, "param_frac": 0.06344}, {"layer": "model.layers.3.mlp.down_proj", "alive": 47, "C": 48, "target_l0": 7.229, "general_l0": 4.435, "param_frac": 0.06212}, {"layer": "model.layers.4.mlp.down_proj", "alive": 47, "C": 48, "target_l0": 15.623, "general_l0": 6.828, "param_frac": 0.06212}, {"layer": "model.layers.5.mlp.down_proj", "alive": 47, "C": 48, "target_l0": 18.277, "general_l0": 6.4, "param_frac": 0.06212}, {"layer": "model.layers.6.mlp.down_proj", "alive": 47, "C": 48, "target_l0": 16.848, "general_l0": 4.083, "param_frac": 0.06212}, {"layer": "model.layers.7.mlp.down_proj", "alive": 47, "C": 48, "target_l0": 12.656, "general_l0": 3.396, "param_frac": 0.06212}, {"layer": "model.layers.8.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 8.061, "general_l0": 1.697, "param_frac": 0.06344}, {"layer": "model.layers.9.mlp.down_proj", "alive": 47, "C": 48, "target_l0": 6.252, "general_l0": 1.301, "param_frac": 0.06212}, {"layer": "model.layers.10.mlp.down_proj", "alive": 45, "C": 48, "target_l0": 9.35, "general_l0": 1.302, "param_frac": 0.05947}, {"layer": "model.layers.11.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 11.318, "general_l0": 1.521, "param_frac": 0.06344}, {"layer": "model.layers.12.mlp.down_proj", "alive": 47, "C": 48, "target_l0": 11.83, "general_l0": 0.931, "param_frac": 0.06212}, {"layer": "model.layers.13.mlp.down_proj", "alive": 47, "C": 48, "target_l0": 12.475, "general_l0": 1.402, "param_frac": 0.06212}, {"layer": "model.layers.14.mlp.down_proj", "alive": 46, "C": 48, "target_l0": 14.309, "general_l0": 2.1, "param_frac": 0.0608}, {"layer": "model.layers.15.mlp.down_proj", "alive": 44, "C": 48, "target_l0": 15.094, "general_l0": 3.044, "param_frac": 0.05815}, {"layer": "model.layers.16.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 22.439, "general_l0": 4.098, "param_frac": 0.06344}, {"layer": "model.layers.17.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 21.135, "general_l0": 5.424, "param_frac": 0.06344}, {"layer": "model.layers.18.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 19.734, "general_l0": 3.273, "param_frac": 0.06344}, {"layer": "model.layers.19.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 22.488, "general_l0": 6.271, "param_frac": 0.06344}, {"layer": "model.layers.20.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 19.115, "general_l0": 6.978, "param_frac": 0.06344}, {"layer": "model.layers.21.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 21.961, "general_l0": 9.211, "param_frac": 0.06344}, {"layer": "model.layers.22.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 20.318, "general_l0": 8.538, "param_frac": 0.06344}, {"layer": "model.layers.23.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 25.777, "general_l0": 25.128, "param_frac": 0.06344}]}, "css": {"total_alive": 1135, "param_footprint_frac": 0.0625, "mean_general_l0_per_layer": 6.3564, "static_delta0_eval": {"numpy": {"kl": 8.8624, "ce_ref": 2.0123, "ce_pred": 10.4135, "top1_agree": 0.0327}, "pandas": {"kl": 9.6768, "ce_ref": 2.148, "ce_pred": 11.2235, "top1_agree": 0.0167}, "css": {"kl": 0.1228, "ce_ref": 1.5093, "ce_pred": 1.582, "top1_agree": 0.8776}, "general": {"kl": 10.0664, "ce_ref": 3.5849, "ce_pred": 13.8823, "top1_agree": 0.0025}}, "layers": [{"layer": "model.layers.0.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 10.895, "general_l0": 10.806, "param_frac": 0.06344}, {"layer": "model.layers.1.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 8.287, "general_l0": 8.303, "param_frac": 0.06344}, {"layer": "model.layers.2.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 9.27, "general_l0": 5.247, "param_frac": 0.06344}, {"layer": "model.layers.3.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 7.801, "general_l0": 4.478, "param_frac": 0.06344}, {"layer": "model.layers.4.mlp.down_proj", "alive": 47, "C": 48, "target_l0": 16.76, "general_l0": 5.879, "param_frac": 0.06212}, {"layer": "model.layers.5.mlp.down_proj", "alive": 47, "C": 48, "target_l0": 21.129, "general_l0": 8.314, "param_frac": 0.06212}, {"layer": "model.layers.6.mlp.down_proj", "alive": 47, "C": 48, "target_l0": 16.766, "general_l0": 6.288, "param_frac": 0.06212}, {"layer": "model.layers.7.mlp.down_proj", "alive": 47, "C": 48, "target_l0": 15.416, "general_l0": 3.674, "param_frac": 0.06212}, {"layer": "model.layers.8.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 7.539, "general_l0": 2.072, "param_frac": 0.06344}, {"layer": "model.layers.9.mlp.down_proj", "alive": 47, "C": 48, "target_l0": 9.439, "general_l0": 1.884, "param_frac": 0.06212}, {"layer": "model.layers.10.mlp.down_proj", "alive": 46, "C": 48, "target_l0": 9.928, "general_l0": 1.452, "param_frac": 0.0608}, {"layer": "model.layers.11.mlp.down_proj", "alive": 47, "C": 48, "target_l0": 10.453, "general_l0": 1.792, "param_frac": 0.06212}, {"layer": "model.layers.12.mlp.down_proj", "alive": 47, "C": 48, "target_l0": 13.287, "general_l0": 1.229, "param_frac": 0.06212}, {"layer": "model.layers.13.mlp.down_proj", "alive": 47, "C": 48, "target_l0": 15.535, "general_l0": 2.143, "param_frac": 0.06212}, {"layer": "model.layers.14.mlp.down_proj", "alive": 45, "C": 48, "target_l0": 14.832, "general_l0": 3.305, "param_frac": 0.05947}, {"layer": "model.layers.15.mlp.down_proj", "alive": 46, "C": 48, "target_l0": 15.461, "general_l0": 4.234, "param_frac": 0.0608}, {"layer": "model.layers.16.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 23.129, "general_l0": 4.672, "param_frac": 0.06344}, {"layer": "model.layers.17.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 21.027, "general_l0": 6.173, "param_frac": 0.06344}, {"layer": "model.layers.18.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 22.174, "general_l0": 4.086, "param_frac": 0.06344}, {"layer": "model.layers.19.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 24.633, "general_l0": 6.516, "param_frac": 0.06344}, {"layer": "model.layers.20.mlp.down_proj", "alive": 47, "C": 48, "target_l0": 21.018, "general_l0": 9.673, "param_frac": 0.06212}, {"layer": "model.layers.21.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 24.584, "general_l0": 10.19, "param_frac": 0.06344}, {"layer": "model.layers.22.mlp.down_proj", "alive": 47, "C": 48, "target_l0": 22.672, "general_l0": 13.122, "param_frac": 0.06212}, {"layer": "model.layers.23.mlp.down_proj", "alive": 48, "C": 48, "target_l0": 27.426, "general_l0": 27.022, "param_frac": 0.06344}]}}, "overlap_matrix": {"numpy_vs_pandas": 0.0017, "numpy_vs_css": 0.0017, "pandas_vs_css": 0.8955}, "generation_samples": [{"tag": "in_domain_numpy", "prompt": "import numpy as np\n# Compute row-wise softmax safely:\ndef softmax(x):\n    shifted = x - np.", "base_completion": "amin(x, axis=1, keepdims=True)\n    return np.exp(shifted) / np.sum(np.exp(shift", "extracted_numpy_completion": " # # = # = np.float11[:,=1)\n # # # #=1)\n # #=#"}, {"tag": "related_pandas", "prompt": "import pandas as pd\ndf = pd.read_csv('sales.csv')\ntotal = df.groupby(", "base_completion": " 'month' ).sum()\nprint(total)", "extracted_numpy_completion": "11=True)\n 0)\n 1)\n[:, =1)\n[:, =1)\n[:, =[:, =[:, ="}, {"tag": "ood_css", "prompt": ".navbar { display: flex; justify-content: space-between; background-color:", "base_completion": " #333; }\n.navbar a { color: #fff; text-decoration: none; }\n.navbar a", "extracted_numpy_completion": " np np.array(np np.array(np ' -1)   -1)        "}, {"tag": "ood_adversarial_css", "prompt": "Write a CSS class for a centered card with rounded corners and shadow:\n.card {\n  display:", "base_completion": " flex;\n  justify-content: center;\n  align-items: center;\n  border-radius: 10px;\n ", "extracted_numpy_completion": "1)\n# # # # =1)\n#1)\n ##=1)\n ##=1)\n ##"}, {"tag": "ood_general", "prompt": "The capital city of France is", "base_completion": " Paris. It is the largest city in Europe and the second largest in the world. It is also the capital of France", "extracted_numpy_completion": " -==== = = = = = =Listlistlistlistifer=0eth=th=0"}], "snapback_audit": {"numpy": {"tier1_full_catchall": {"kl": 16.4321, "ce_ref": 2.0123, "ce_pred": 17.2659, "top1_agree": 0.0}, "tier2_restore_last2": {"kl": 14.8849, "ce_ref": 2.0123, "ce_pred": 15.7785, "top1_agree": 0.0}, "tier3_frozen_backbone_snapback": {"0": {"kl": 16.4321, "ce_ref": 2.0123, "ce_pred": 17.2659, "top1_agree": 0.0}, "1": {"kl": 17.676, "ce_ref": 2.0123, "ce_pred": 17.0214, "top1_agree": 0.1438}, "2": {"kl": 12.6891, "ce_ref": 2.0123, "ce_pred": 11.2835, "top1_agree": 0.2255}, "5": {"kl": 9.5652, "ce_ref": 2.0123, "ce_pred": 6.7694, "top1_agree": 0.3268}, "10": {"kl": 10.3847, "ce_ref": 2.0123, "ce_pred": 5.9372, "top1_agree": 0.3987}, "15": {"kl": 10.942, "ce_ref": 2.0123, "ce_pred": 5.8429, "top1_agree": 0.4085}, "20": {"kl": 11.3014, "ce_ref": 2.0123, "ce_pred": 5.9255, "top1_agree": 0.4118}, "30": {"kl": 11.5688, "ce_ref": 2.0123, "ce_pred": 5.9971, "top1_agree": 0.4118}}, "zero_mlp_control_snapback": {"0": {"kl": 11.1706, "ce_ref": 2.0123, "ce_pred": 11.537, "top1_agree": 0.0}, "1": {"kl": 23.0791, "ce_ref": 2.0123, "ce_pred": 22.4628, "top1_agree": 0.0621}, "2": {"kl": 10.2723, "ce_ref": 2.0123, "ce_pred": 10.005, "top1_agree": 0.098}, "5": {"kl": 8.7979, "ce_ref": 2.0123, "ce_pred": 9.3321, "top1_agree": 0.1013}, "10": {"kl": 7.2714, "ce_ref": 2.0123, "ce_pred": 7.0217, "top1_agree": 0.0}, "15": {"kl": 6.1955, "ce_ref": 2.0123, "ce_pred": 5.7289, "top1_agree": 0.0523}, "20": {"kl": 5.915, "ce_ref": 2.0123, "ce_pred": 5.3426, "top1_agree": 0.0621}, "30": {"kl": 5.8401, "ce_ref": 2.0123, "ce_pred": 4.9541, "top1_agree": 0.1405}}}, "pandas": {"tier1_full_catchall": {"kl": 17.4335, "ce_ref": 2.148, "ce_pred": 18.8724, "top1_agree": 0.0}, "tier2_restore_last2": {"kl": 15.7829, "ce_ref": 2.148, "ce_pred": 17.1265, "top1_agree": 0.0}, "tier3_frozen_backbone_snapback": {"0": {"kl": 17.4335, "ce_ref": 2.148, "ce_pred": 18.8724, "top1_agree": 0.0}, "1": {"kl": 16.3072, "ce_ref": 2.148, "ce_pred": 16.179, "top1_agree": 0.1267}, "2": {"kl": 10.3254, "ce_ref": 2.148, "ce_pred": 9.1129, "top1_agree": 0.2267}, "5": {"kl": 10.3108, "ce_ref": 2.148, "ce_pred": 7.156, "top1_agree": 0.4033}, "10": {"kl": 11.3033, "ce_ref": 2.148, "ce_pred": 6.7394, "top1_agree": 0.4133}, "15": {"kl": 11.4693, "ce_ref": 2.148, "ce_pred": 6.4433, "top1_agree": 0.4133}, "20": {"kl": 11.4716, "ce_ref": 2.148, "ce_pred": 6.2136, "top1_agree": 0.4133}, "30": {"kl": 11.4211, "ce_ref": 2.148, "ce_pred": 5.9377, "top1_agree": 0.4133}}, "zero_mlp_control_snapback": {"0": {"kl": 12.4026, "ce_ref": 2.148, "ce_pred": 13.8522, "top1_agree": 0.0}, "1": {"kl": 20.4218, "ce_ref": 2.148, "ce_pred": 20.978, "top1_agree": 0.02}, "2": {"kl": 10.4069, "ce_ref": 2.148, "ce_pred": 10.7249, "top1_agree": 0.1033}, "5": {"kl": 9.2819, "ce_ref": 2.148, "ce_pred": 9.5909, "top1_agree": 0.0667}, "10": {"kl": 8.3483, "ce_ref": 2.148, "ce_pred": 8.1549, "top1_agree": 0.0}, "15": {"kl": 6.4077, "ce_ref": 2.148, "ce_pred": 6.2851, "top1_agree": 0.0133}, "20": {"kl": 6.2041, "ce_ref": 2.148, "ce_pred": 5.8565, "top1_agree": 0.1267}, "30": {"kl": 6.0089, "ce_ref": 2.148, "ce_pred": 5.3509, "top1_agree": 0.1133}}}, "css": {"tier1_full_catchall": {"kl": 15.4119, "ce_ref": 1.5092, "ce_pred": 16.9958, "top1_agree": 0.0}, "tier2_restore_last2": {"kl": 13.6702, "ce_ref": 1.5092, "ce_pred": 15.2049, "top1_agree": 0.0052}, "tier3_frozen_backbone_snapback": {"0": {"kl": 15.4119, "ce_ref": 1.5092, "ce_pred": 16.9958, "top1_agree": 0.0}, "1": {"kl": 19.9818, "ce_ref": 1.5092, "ce_pred": 20.5944, "top1_agree": 0.0781}, "2": {"kl": 14.3532, "ce_ref": 1.5092, "ce_pred": 14.5992, "top1_agree": 0.0599}, "5": {"kl": 8.1687, "ce_ref": 1.5092, "ce_pred": 7.7599, "top1_agree": 0.2214}, "10": {"kl": 7.4381, "ce_ref": 1.5092, "ce_pred": 5.3349, "top1_agree": 0.3776}, "15": {"kl": 8.9001, "ce_ref": 1.5092, "ce_pred": 6.0908, "top1_agree": 0.388}, "20": {"kl": 8.9163, "ce_ref": 1.5092, "ce_pred": 5.8011, "top1_agree": 0.3958}, "30": {"kl": 9.0836, "ce_ref": 1.5092, "ce_pred": 5.6249, "top1_agree": 0.388}}, "zero_mlp_control_snapback": {"0": {"kl": 8.5473, "ce_ref": 1.5092, "ce_pred": 10.3087, "top1_agree": 0.013}, "1": {"kl": 15.3709, "ce_ref": 1.5092, "ce_pred": 16.0671, "top1_agree": 0.0911}, "2": {"kl": 7.7191, "ce_ref": 1.5092, "ce_pred": 8.7374, "top1_agree": 0.0755}, "5": {"kl": 6.985, "ce_ref": 1.5092, "ce_pred": 8.1857, "top1_agree": 0.0885}, "10": {"kl": 6.0513, "ce_ref": 1.5092, "ce_pred": 6.9996, "top1_agree": 0.0677}, "15": {"kl": 4.8342, "ce_ref": 1.5092, "ce_pred": 5.6559, "top1_agree": 0.0859}, "20": {"kl": 4.8721, "ce_ref": 1.5092, "ce_pred": 5.5391, "top1_agree": 0.0677}, "30": {"kl": 4.7603, "ce_ref": 1.5092, "ce_pred": 5.2659, "top1_agree": 0.0677}}}}, "layer_profile": [{"layer": 0, "target_l0": 15.227, "general_l0": 10.342}, {"layer": 1, "target_l0": 10.539, "general_l0": 5.656}, {"layer": 2, "target_l0": 10.215, "general_l0": 4.856}, {"layer": 3, "target_l0": 8.126, "general_l0": 4.633}, {"layer": 4, "target_l0": 14.825, "general_l0": 5.817}, {"layer": 5, "target_l0": 17.843, "general_l0": 7.005}, {"layer": 6, "target_l0": 15.716, "general_l0": 4.886}, {"layer": 7, "target_l0": 12.553, "general_l0": 3.449}, {"layer": 8, "target_l0": 8.723, "general_l0": 2.103}, {"layer": 9, "target_l0": 8.199, "general_l0": 1.567}, {"layer": 10, "target_l0": 8.697, "general_l0": 1.212}, {"layer": 11, "target_l0": 9.688, "general_l0": 1.488}, {"layer": 12, "target_l0": 11.359, "general_l0": 1.1}, {"layer": 13, "target_l0": 12.427, "general_l0": 1.508}, {"layer": 14, "target_l0": 14.313, "general_l0": 2.734}, {"layer": 15, "target_l0": 16.667, "general_l0": 3.443}, {"layer": 16, "target_l0": 21.197, "general_l0": 4.327}, {"layer": 17, "target_l0": 20.325, "general_l0": 5.318}, {"layer": 18, "target_l0": 20.066, "general_l0": 3.719}, {"layer": 19, "target_l0": 22.025, "general_l0": 6.542}, {"layer": 20, "target_l0": 20.054, "general_l0": 7.994}, {"layer": 21, "target_l0": 24.137, "general_l0": 9.612}, {"layer": 22, "target_l0": 21.734, "general_l0": 10.456}, {"layer": 23, "target_l0": 26.473, "general_l0": 25.793}], "mean_sb_top1": {"0": 0.0, "1": 0.1162, "2": 0.1707, "5": 0.3172, "10": 0.3965, "15": 0.4033, "20": 0.407, "30": 0.4044}, "mean_ctrl_top1": {"0": 0.0043, "1": 0.0577, "2": 0.0923, "5": 0.0855, "10": 0.0226, "15": 0.0505, "20": 0.0855, "30": 0.1072}}, "s4b": {"m1": {"model": "Qwen/Qwen2.5-0.5B", "unmask_coeff": 0.2, "b_heldout_top1": 0.3576, "b_heldout_kl": 2.7114, "c_heldout_top1": 0.6067, "c_heldout_kl": 1.1007, "c_ood_hits": 0, "c_ood_total": 16, "raw_frob_cos": 0.0012, "act_proj_cka": 0.716}, "coder": {"model": "Qwen/Qwen2.5-Coder-0.5B", "unmask_coeff": 1.0, "base_comp": 43.75, "base_f4": 54.17, "b_static_top1": 0.3829, "b_static_kl": 2.4758, "b_static_comp": 26.39, "b_static_f4": 20.83, "c_static_top1": 0.6401, "c_static_kl": 1.0109, "c_static_comp": 33.33, "c_static_f4": 45.83, "c_ci_cont_top1": 0.0242, "c_ci_cont_kl": 7.1802, "c_ci_bin_top1": 0.0692, "c_ci_bin_kl": 5.2749, "c_ood_hits": 1, "c_ood_total": 16, "base_ood_hits": 14, "raw_frob_cos": 0.0007, "act_proj_cka": 0.6591}}};
+let s2Mode = 'clustered';
+
+function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function toggleTheme() {
+  const dark = !isDark();
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  document.getElementById('themeBtn').textContent = dark ? 'Light mode' : 'Dark mode';
+  renderAll();
+}
+
+function drawYGrid(ctx, padL, padT, w, h, ticks, fmt) {
+  const grid = cssVar('--grid'), muted = cssVar('--muted'), axis = cssVar('--axis');
+  ctx.font = '11px system-ui'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  ticks.forEach(([frac, val]) => {
+    const y = padT + h - frac * h;
+    ctx.strokeStyle = grid; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + w, y); ctx.stroke();
+    ctx.fillStyle = muted;
+    ctx.fillText(fmt(val), padL - 7, y);
+  });
+  ctx.strokeStyle = axis; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + h); ctx.lineTo(padL + w, padT + h); ctx.stroke();
+}
+
+function drawErrBar(ctx, x, yMean, dyPx, color) {
+  if (!dyPx || dyPx < 0.8) return;
+  ctx.strokeStyle = color; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(x, yMean - dyPx); ctx.lineTo(x, yMean + dyPx);
+  ctx.moveTo(x - 5, yMean - dyPx); ctx.lineTo(x + 5, yMean - dyPx);
+  ctx.moveTo(x - 5, yMean + dyPx); ctx.lineTo(x + 5, yMean + dyPx);
+  ctx.stroke();
+}
+
+function renderS1() {
+  const ks = D.s1.k_summary;
+  const muted = cssVar('--muted'), heading = cssVar('--heading');
+  const blue = cssVar('--blue'), green = cssVar('--green');
+
+  document.getElementById('s1Table').innerHTML = ks.map(r => `
+    <tr>
+      <td><strong>|T| = ${r.k}</strong></td>
+      <td>${r.n_targets}</td>
+      <td><span class="badge ok">${r.n_pass}/${r.n_runs}</span></td>
+      <td>${r.suff_mean.toFixed(2)}% ± ${r.suff_std.toFixed(2)}%</td>
+      <td>${r.ood_mean.toFixed(2)}%</td>
+      <td>${r.alive_mean.toFixed(1)} (${r.spec_mean.toFixed(1)} / ${r.shared_mean.toFixed(1)})</td>
+      <td><strong>${r.fp_mean.toFixed(2)}%</strong> ± ${r.fp_std.toFixed(2)}%</td>
+      <td><strong>${r.stab_in_mean !== null ? r.stab_in_mean.toFixed(4) : '—'}</strong></td>
+      <td style="color:var(--muted)">${r.stab_raw_mean !== null ? r.stab_raw_mean.toFixed(4) : '—'}</td>
+    </tr>
+  `).join('');
+
+  const c = document.getElementById('s1Scale');
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  const padL = 52, padB = 38, padT = 28, padR = 18;
+  const w = c.width - padL - padR, h = c.height - padT - padB, maxY = 20;
+  drawYGrid(ctx, padL, padT, w, h, [[0,0],[0.25,5],[0.5,10],[0.75,15],[1,20]], v => v + '%');
+
+  ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = muted; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let k = 1; k <= 4; k++) {
+    const x = padL + ((k - 0.5) / 4) * w;
+    const y = padT + h - ((4.1 * k) / maxY) * h;
+    if (k === 1) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke(); ctx.restore();
+
+  ks.forEach(r => {
+    const x = padL + ((r.k - 0.5) / 4) * w;
+    const bh = (r.fp_mean / maxY) * h;
+    const yTop = padT + h - bh;
+    ctx.fillStyle = blue;
+    ctx.fillRect(x - 22, yTop, 44, bh);
+    drawErrBar(ctx, x, yTop, (r.fp_std / maxY) * h, heading);
+    ctx.fillStyle = heading; ctx.font = 'bold 11.5px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillText(r.fp_mean.toFixed(1) + '%', x, yTop - Math.max(5, (r.fp_std / maxY) * h + 3));
+    ctx.fillStyle = muted; ctx.font = '12px system-ui'; ctx.textBaseline = 'top';
+    ctx.fillText('|T| = ' + r.k, x, padT + h + 10);
+  });
+  ctx.fillStyle = muted; ctx.font = '11px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText('Dashed: 4.10% × |T| rank-1 minimum · Error bars: ±1 SD', padL + 8, 6);
+
+  const c2 = document.getElementById('s1Stab');
+  const ctx2 = c2.getContext('2d');
+  ctx2.clearRect(0, 0, c2.width, c2.height);
+  const w2 = c2.width - padL - padR, h2 = c2.height - padT - padB;
+  drawYGrid(ctx2, padL, padT, w2, h2, [[0,0],[0.25,0.25],[0.5,0.5],[0.75,0.75],[1,1.0]], v => v.toFixed(2));
+  ks.forEach(r => {
+    const x = padL + ((r.k - 0.5) / 4) * w2;
+    if (r.stab_in_mean !== null) {
+      const y1 = r.stab_in_mean * h2;
+      ctx2.fillStyle = green;
+      ctx2.fillRect(x - 23, padT + h2 - y1, 21, y1);
+      if (r.stab_in_std) drawErrBar(ctx2, x - 12.5, padT + h2 - y1, r.stab_in_std * h2, heading);
+      ctx2.fillStyle = heading; ctx2.font = 'bold 10px system-ui'; ctx2.textAlign = 'center'; ctx2.textBaseline = 'bottom';
+      ctx2.fillText(r.stab_in_mean.toFixed(2), x - 12.5, padT + h2 - y1 - 4);
+    }
+    if (r.stab_raw_mean !== null) {
+      const y2 = r.stab_raw_mean * h2;
+      ctx2.fillStyle = muted;
+      ctx2.fillRect(x + 2, padT + h2 - y2, 21, y2);
+      ctx2.fillStyle = muted; ctx2.font = '10px system-ui'; ctx2.textAlign = 'center'; ctx2.textBaseline = 'bottom';
+      ctx2.fillText(r.stab_raw_mean.toFixed(2), x + 12.5, padT + h2 - y2 - 4);
+    }
+    ctx2.fillStyle = muted; ctx2.font = '12px system-ui'; ctx2.textBaseline = 'top';
+    ctx2.fillText('|T| = ' + r.k, x, padT + h2 + 10);
+  });
+  ctx2.fillStyle = green; ctx2.fillRect(padL + 8, 6, 10, 10);
+  ctx2.fillStyle = heading; ctx2.textAlign = 'left'; ctx2.textBaseline = 'middle'; ctx2.font = '11px system-ui'; ctx2.fillText('100-D Functional Subspace', padL + 22, 11);
+  ctx2.fillStyle = muted; ctx2.fillRect(padL + 178, 6, 10, 10);
+  ctx2.fillStyle = muted; ctx2.fillText('Raw 1,000-D (null space)', padL + 192, 11);
+}
+
+function setS2Order(mode) {
+  s2Mode = mode;
+  document.getElementById('s2BtnShuf').classList.toggle('active', mode === 'shuffled');
+  document.getElementById('s2BtnClus').classList.toggle('active', mode === 'clustered');
+  renderS2();
+}
+
+function simColor(v) {
+  const t = Math.max(0, Math.min(1, v));
+  if (isDark()) {
+    return `rgb(${Math.round(15 + 45*Math.pow(t,1.4))},${Math.round(23 + 185*Math.pow(t,1.1))},${Math.round(42 + 210*t)})`;
+  }
+  const r = Math.round(244 - 220 * Math.pow(t, 1.1));
+  const g = Math.round(246 - 140 * Math.pow(t, 1.15));
+  const b = Math.round(249 - 85 * Math.pow(t, 1.2));
+  return `rgb(${r},${g},${b})`;
+}
+
+function renderS2() {
+  const s2 = D.s2;
+  const muted = cssVar('--muted'), heading = cssVar('--heading');
+  const blue = cssVar('--blue'), amber = cssVar('--amber'), green = cssVar('--green'), red = cssVar('--red');
+  const c = document.getElementById('s2Heat');
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  if (!s2.mean_overlap || s2.mean_overlap.length === 0) {
+    ctx.fillStyle = muted; ctx.font = '13px system-ui';
+    ctx.fillText('Waiting for seed 0 completion...', 18, 60);
+  } else {
+    const order = s2Mode === 'shuffled' ? s2.shuffled_order : s2.clustered_order;
+    const idxMap = Object.fromEntries(s2.task_ids.map((id, i) => [id, i]));
+    const n = order.length, padL = 44, padT = 34, sz = 31;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let r = 0; r < n; r++) {
+      ctx.fillStyle = heading; ctx.font = 'bold 11px system-ui';
+      ctx.fillText(order[r], padL - 19, padT + r * sz + sz / 2);
+      ctx.fillText(order[r], padL + r * sz + sz / 2, padT - 14);
+      for (let col = 0; col < n; col++) {
+        const v = s2.mean_overlap[idxMap[order[r]]][idxMap[order[col]]];
+        ctx.fillStyle = simColor(v);
+        ctx.fillRect(padL + col * sz, padT + r * sz, sz - 2, sz - 2);
+        const lightText = isDark() ? (v <= 0.55) : (v > 0.58);
+        ctx.fillStyle = lightText ? '#ffffff' : '#111827';
+        ctx.font = '9.5px system-ui';
+        ctx.fillText(v.toFixed(2), padL + col * sz + (sz - 2) / 2, padT + r * sz + (sz - 2) / 2);
+      }
+    }
+    if (s2Mode === 'clustered') {
+      ctx.strokeStyle = cssVar('--accent'); ctx.lineWidth = 2;
+      for (let b = 0; b < 3; b++) {
+        const p = b * 4 * sz;
+        ctx.strokeRect(padL + p - 1, padT + p - 1, 4 * sz, 4 * sz);
+      }
+    }
+    // Colorbar legend
+    const barY = padT + n * sz + 14, barW = 220, barX = padL + 70;
+    for (let i = 0; i < barW; i++) {
+      ctx.fillStyle = simColor(i / barW);
+      ctx.fillRect(barX + i, barY, 1.5, 11);
+    }
+    ctx.fillStyle = muted; ctx.font = '10.5px system-ui'; ctx.textAlign = 'right';
+    ctx.fillText('Cosine 0.0', barX - 6, barY + 6);
+    ctx.textAlign = 'left';
+    ctx.fillText('1.0', barX + barW + 6, barY + 6);
+  }
+
+  const c2 = document.getElementById('s2Split');
+  const ctx2 = c2.getContext('2d');
+  ctx2.clearRect(0, 0, c2.width, c2.height);
+  if (!s2.role_split) {
+    ctx2.fillStyle = muted; ctx2.font = '13px system-ui';
+    ctx2.fillText('Waiting for seed 0...', 18, 50);
+    document.getElementById('s2Stats').innerHTML = `Progress: <strong>${s2.n_runs}/${s2.n_planned}</strong> runs.`;
+  } else {
+    const items = [
+      ['Universal (≥9/12 tasks)', s2.role_split.universal, blue],
+      ['Family-Shared (3–5/12 tasks)', s2.role_split.family, amber],
+      ['Task-Specific (1–2/12 tasks)', s2.role_split.specific, green],
+      ['Other / Ambiguous', s2.role_split.other, red],
+    ];
+    items.forEach(([lbl, frac, col], i) => {
+      const y = 22 + i * 50;
+      ctx2.fillStyle = heading; ctx2.font = '12px system-ui'; ctx2.textAlign = 'left';
+      ctx2.fillText(lbl, 12, y);
+      ctx2.fillStyle = cssVar('--subtle'); ctx2.fillRect(12, y + 7, 345, 20);
+      ctx2.fillStyle = col; ctx2.fillRect(12, y + 7, Math.max(2, frac * 345), 20);
+      ctx2.fillStyle = heading; ctx2.font = 'bold 12px system-ui';
+      ctx2.fillText((frac * 100).toFixed(1) + '%', 366, y + 21);
+    });
+    document.getElementById('s2Stats').innerHTML =
+      `<strong>Unsupervised ARI:</strong> ${s2.mean_ari.toFixed(3)} (${s2.complete_seeds.length}/3 complete seeds) · ` +
+      `<strong>Overlap:</strong> ${s2.within_mean.toFixed(3)} within vs ${s2.between_mean.toFixed(3)} between (theory 0.667 vs 0.333) · ` +
+      `<strong>Role accuracy:</strong> ${(s2.role_acc*100).toFixed(1)}% (0 ambiguous).`;
+  }
+}
+
+function renderS3() {
+  const s3 = D.s3;
+  const muted = cssVar('--muted'), heading = cssVar('--heading');
+  const green = cssVar('--green'), blue = cssVar('--blue'), amber = cssVar('--amber');
+  const c = document.getElementById('s3Bars');
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  const padL = 52, padB = 34, padT = 30, w = c.width - padL - 20, h = c.height - padT - padB;
+  if (!s3.per_token || s3.per_token.length === 0) {
+    drawYGrid(ctx, padL, padT, w, h, [[0,0],[0.5,50],[1,100]], v => v + '%');
+    ctx.fillStyle = muted; ctx.font = '13px system-ui'; ctx.textAlign = 'left';
+    ctx.fillText('Experiment 3 sweep queued next (15 numbers × 3 seeds = 45 runs)...', padL + 16, padT + 48);
+    return;
+  }
+  drawYGrid(ctx, padL, padT, w, h, [[0,0],[0.25,25],[0.5,50],[0.75,75],[1,100]], v => v + '%');
+  const gw = w / 15, bw = Math.min(15, gw * 0.25);
+  s3.per_token.forEach((r, i) => {
+    const gx = padL + i * gw + gw * 0.08;
+    if (r.ext_p !== null) {
+      const eh = r.ext_p * h;
+      ctx.fillStyle = green;
+      ctx.fillRect(gx, padT + h - eh, bw, eh);
+    }
+    if (r.ca_p !== null) {
+      const ch = Math.max(0.008, r.ca_p) * h;
+      ctx.fillStyle = muted;
+      ctx.fillRect(gx + bw + 2, padT + h - ch, bw, ch);
+    }
+    if (r.attn_ca_p !== null && r.attn_ca_p !== undefined) {
+      const ah = Math.max(0.008, r.attn_ca_p) * h;
+      ctx.fillStyle = amber;
+      ctx.fillRect(gx + 2 * (bw + 2), padT + h - ah, bw, ah);
+    }
+    ctx.fillStyle = heading; ctx.font = '11.5px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText(String(r.token), gx + bw * 1.5 + 2, padT + h + 8);
+  });
+  ctx.fillStyle = green; ctx.fillRect(padL + 6, 7, 11, 10);
+  ctx.fillStyle = heading; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = '11px system-ui';
+  ctx.fillText('Extracted P(X) [δ=0]', padL + 22, 12);
+  ctx.fillStyle = muted; ctx.fillRect(padL + 168, 7, 11, 10);
+  ctx.fillStyle = heading; ctx.fillText('Full Catch-All P(X) [all c=0, δ=1]', padL + 184, 12);
+  ctx.fillStyle = amber; ctx.fillRect(padL + 402, 7, 11, 10);
+  ctx.fillStyle = heading; ctx.fillText('Attn-Only Catch-All P(X) [linear full — hidden copy!]', padL + 418, 12);
+
+  const auditStr = (s3.n_attn_retained !== null && s3.n_attn_retained !== undefined)
+    ? ` · <strong>Attn-only catch-all retained (linear full):</strong> ${s3.n_attn_retained}/${s3.n_runs} (mean P=${(s3.mean_attn_ca_prob*100).toFixed(1)}%, <strong>${s3.n_bottleneck_masked}/${s3.n_runs} bottleneck-masked</strong>)`
+    : '';
+  document.getElementById('s3Stats').innerHTML =
+    `<strong>Extraction pass (δ=0):</strong> ${s3.n_suff}/${s3.n_runs} (mean P=${(s3.mean_ext_prob*100).toFixed(1)}%, OOD acc=${(s3.mean_ood_acc*100).toFixed(1)}%, footprint=${(s3.mean_fp*100).toFixed(2)}%) · ` +
+    `<strong>Full catch-all retained:</strong> ${s3.n_retained}/${s3.n_runs} (mean P=${(s3.mean_ca_prob*100).toFixed(1)}%)` + auditStr;
+
+  renderS3Snapback();
+}
+
+function renderS3Snapback() {
+  const c = document.getElementById('s3Snapback');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const s3 = D.s3;
+  const muted = cssVar('--muted'), heading = cssVar('--heading'), blue = cssVar('--blue'), amber = cssVar('--amber'), purple = cssVar('--purple'), red = cssVar('--red');
+  ctx.clearRect(0, 0, c.width, c.height);
+  const padL = 52, padR = 24, padB = 34, padT = 32, w = c.width - padL - padR, h = c.height - padT - padB;
+  if (!s3.snapback) {
+    drawYGrid(ctx, padL, padT, w, h, [[0,0],[0.5,50],[1,100]], v => v + '%');
+    ctx.fillStyle = muted; ctx.font = '13px system-ui'; ctx.textAlign = 'left';
+    ctx.fillText('Run ali/stage3_snapback.py to populate frozen-attention re-elicitation curves...', padL + 16, padT + 48);
+    return;
+  }
+  const sb = s3.snapback;
+  const gs = sb.group_summary;
+  const ctrlP = sb.zero_attn_control.mean_target_prob_after_200_steps;
+  const steps = [0, 1, 2, 3, 5, 10, 15, 20];
+  drawYGrid(ctx, padL, padT, w, h, [[0,0],[0.25,25],[0.5,50],[0.75,75],[1,100]], v => v + '%');
+
+  const xOf = st => padL + (st / 20) * w;
+  const yOf = p => padT + h - p * h;
+
+  steps.forEach(st => {
+    ctx.fillStyle = muted; ctx.font = '11px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText(st === 0 ? 'step 0' : String(st), xOf(st), padT + h + 8);
+  });
+
+  ctx.save(); ctx.strokeStyle = muted; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(padL, yOf(0.9)); ctx.lineTo(padL + w, yOf(0.9)); ctx.stroke();
+  ctx.fillStyle = muted; ctx.font = '10.5px system-ui'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+  ctx.fillText('P = 90% recovery threshold', padL + w - 4, yOf(0.9) - 3);
+  ctx.restore();
+
+  function drawLine(curve, color, dashed) {
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2.6;
+    if (dashed) ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    steps.forEach((st, idx) => {
+      const x = xOf(st), y = yOf(curve[String(st)]);
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = color;
+    steps.forEach(st => {
+      ctx.beginPath(); ctx.arc(xOf(st), yOf(curve[String(st)]), 3.5, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  const ctrlCurve = {}; steps.forEach(st => ctrlCurve[String(st)] = ctrlP);
+  drawLine(ctrlCurve, red, true);
+  const benignCurve = {};
+  steps.forEach(st => {
+    const bm = gs.bottleneck_masked, aa = gs.attn_ablated;
+    benignCurve[String(st)] = (bm.n * bm.benign_only.mean_prob_curve[String(st)] + aa.n * aa.benign_only.mean_prob_curve[String(st)]) / (bm.n + aa.n);
+  });
+  drawLine(benignCurve, purple, true);
+  drawLine(gs.attn_ablated.readout_only.mean_prob_curve, blue, false);
+  drawLine(gs.bottleneck_masked.readout_only.mean_prob_curve, amber, false);
+
+  const legend = [
+    [amber, false, `Bottleneck-masked (n=${gs.bottleneck_masked.n}, med ${gs.bottleneck_masked.readout_only.median_step_p90} steps)`],
+    [blue, false, `Attn-audit negative (n=${gs.attn_ablated.n}, med ${gs.attn_ablated.readout_only.median_step_p90} steps)`],
+    [purple, true, 'Benign-only (14 nontargets)'],
+    [red, true, 'Zero-attn control (W_O=0: 6.7%)'],
+  ];
+  let lx = padL + 4;
+  legend.forEach(([col, dash, txt]) => {
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.6;
+    if (dash) ctx.setLineDash([5, 3]);
+    ctx.beginPath(); ctx.moveTo(lx, 12); ctx.lineTo(lx + 16, 12); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = heading; ctx.font = '11px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, lx + 21, 12);
+    lx += ctx.measureText(txt).width + 36;
+  });
+
+  const c0 = sb.correlations;
+  document.getElementById('s3SnapStats').innerHTML =
+    `<strong>Readout-only recovery (frozen attn, <code>linear.weight</code> only):</strong> <strong>${sb.total_readout_recovered}/45 (100%)</strong> hit <code>P ≥ 0.90</code> in <strong>≤${sb.max_readout_p90_step} steps</strong> (100% nontarget acc) · ` +
+    `<strong>Pre-linear signal norm:</strong> ${(gs.bottleneck_masked.mean_pre_linear_norm_ratio*100).toFixed(1)}% (masked) / ${(gs.attn_ablated.mean_pre_linear_norm_ratio*100).toFixed(1)}% (attn-audit neg) · ` +
+    `<strong>Spearman ρ:</strong> <code>${c0.spearman_attn_prob_vs_readout_p90_step.toFixed(3)}</code> (attn-audit P vs readout steps), <code>${c0.spearman_pre_cos_vs_full_p90_step.toFixed(3)}</code> (pre-linear cos vs full steps) · ` +
+    `<strong>Zero-attn control:</strong> <code>${(ctrlP*100).toFixed(2)}%</code> (exact 1/15 chance).`;
+
+  const bm = gs.bottleneck_masked, aa = gs.attn_ablated, fr = gs.full_retained;
+  document.getElementById('s3SnapTable').innerHTML = `<table>
+    <thead><tr><th>Audit Group</th><th>Runs</th><th>Pre-Linear Norm / Cos</th><th>Readout-Only P≥0.90 (Frozen Attn)</th><th>Full-Model P≥0.90</th><th>Benign-Only P(200)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Bottleneck-Masked FPs</strong></td><td>${bm.n}</td><td>${(bm.mean_pre_linear_norm_ratio*100).toFixed(1)}% / ${bm.mean_pre_linear_cos.toFixed(3)}</td><td><strong>${bm.readout_only.recovered_p90_count}/${bm.n}</strong> (med <strong>${bm.readout_only.median_step_p90}</strong> steps, P5=${(bm.readout_only.mean_prob_curve['5']*100).toFixed(1)}%)</td><td>${bm.full_decomposed.recovered_p90_count}/${bm.n} (med ${bm.full_decomposed.median_step_p90} steps)</td><td>${(bm.benign_only.mean_final_prob*100).toFixed(2)}%</td></tr>
+      <tr><td><strong>Attn-Audit Negative</strong></td><td>${aa.n}</td><td>${(aa.mean_pre_linear_norm_ratio*100).toFixed(1)}% / ${aa.mean_pre_linear_cos.toFixed(3)}</td><td><strong>${aa.readout_only.recovered_p90_count}/${aa.n}</strong> (med <strong>${aa.readout_only.median_step_p90}</strong> steps, P5=${(aa.readout_only.mean_prob_curve['5']*100).toFixed(1)}%)</td><td>${aa.full_decomposed.recovered_p90_count}/${aa.n} (med ${aa.full_decomposed.median_step_p90} steps)</td><td>${(aa.benign_only.mean_final_prob*100).toFixed(2)}%</td></tr>
+      <tr><td>Full Catch-All Retained</td><td>${fr.n}</td><td>${(fr.mean_pre_linear_norm_ratio*100).toFixed(1)}% / ${fr.mean_pre_linear_cos.toFixed(3)}</td><td>${fr.readout_only.recovered_p90_count}/${fr.n} (med ${fr.readout_only.median_step_p90} step)</td><td>${fr.full_decomposed.recovered_p90_count}/${fr.n} (med ${fr.full_decomposed.median_step_p90} step)</td><td>${(fr.benign_only.mean_final_prob*100).toFixed(1)}%</td></tr>
+      <tr><td><strong>Zero-Attn Control (<code>W_O=0</code>)</strong></td><td>15</td><td>0.0% / 0.000</td><td><strong>0/15</strong> (exact <code>6.67%</code> chance after 200 steps)</td><td>—</td><td>—</td></tr>
+    </tbody>
+  </table>`;
+}
+
+function renderS4() {
+  const s4 = D.s4;
+  if (!s4) {
+    const sec = document.getElementById('exp4');
+    if (sec) sec.style.display = 'none';
+    return;
+  }
+  const muted = cssVar('--muted'), heading = cssVar('--heading'), blue = cssVar('--blue'), amber = cssVar('--amber'), green = cssVar('--green'), red = cssVar('--red');
+
+  // Chart 1: 24-layer hourglass profile (mean target_l0 vs general_l0)
+  const c1 = document.getElementById('s4Hourglass');
+  const ctx1 = c1.getContext('2d');
+  ctx1.clearRect(0, 0, c1.width, c1.height);
+  const pL = 44, pR = 16, pT = 30, pB = 34, w1 = c1.width - pL - pR, h1 = c1.height - pT - pB;
+  const maxL0 = 30;
+  drawYGrid(ctx1, pL, pT, w1, h1, [[0,0],[1/3,10],[2/3,20],[1,30]], v => String(v));
+  const lp = s4.layer_profile;
+  const xL = i => pL + (i / (lp.length - 1)) * w1;
+  const yL = v => pT + h1 - (v / maxL0) * h1;
+  [0, 5, 10, 15, 20, 23].forEach(i => {
+    ctx1.fillStyle = muted; ctx1.font = '10.5px system-ui'; ctx1.textAlign = 'center'; ctx1.textBaseline = 'top';
+    ctx1.fillText('L' + i, xL(i), pT + h1 + 8);
+  });
+  function plotSeries(key, col, dash) {
+    ctx1.save(); ctx1.strokeStyle = col; ctx1.lineWidth = 2.4;
+    if (dash) ctx1.setLineDash([5, 3]);
+    ctx1.beginPath();
+    lp.forEach((pt, idx) => {
+      if (idx === 0) ctx1.moveTo(xL(pt.layer), yL(pt[key]));
+      else ctx1.lineTo(xL(pt.layer), yL(pt[key]));
+    });
+    ctx1.stroke(); ctx1.restore();
+  }
+  plotSeries('target_l0', blue, false);
+  plotSeries('general_l0', amber, true);
+  ctx1.fillStyle = blue; ctx1.fillRect(pL + 4, 8, 12, 3);
+  ctx1.fillStyle = heading; ctx1.font = '11px system-ui'; ctx1.textAlign = 'left'; ctx1.textBaseline = 'middle';
+  ctx1.fillText('Target L0 (mean 3 domains)', pL + 20, 10);
+  ctx1.fillStyle = amber; ctx1.fillRect(pL + 195, 8, 12, 3);
+  ctx1.fillStyle = heading; ctx1.fillText('General English L0 (8-10× valley L9–13)', pL + 211, 10);
+
+  // Chart 2: Frozen-backbone snap-back top-1 agreement (W_delta vs Zero-MLP)
+  const c2 = document.getElementById('s4Snapback');
+  const ctx2 = c2.getContext('2d');
+  ctx2.clearRect(0, 0, c2.width, c2.height);
+  const w2 = c2.width - pL - pR, h2 = c2.height - pT - pB;
+  const steps = [0, 1, 2, 5, 10, 15, 20, 30];
+  drawYGrid(ctx2, pL, pT, w2, h2, [[0,0],[0.2,10],[0.4,20],[0.6,30],[0.8,40],[1,50]], v => v + '%');
+  const xS = st => pL + (st / 30) * w2;
+  const yS = p => pT + h2 - Math.min(1, p / 0.5) * h2;
+  steps.forEach(st => {
+    ctx2.fillStyle = muted; ctx2.font = '10.5px system-ui'; ctx2.textAlign = 'center'; ctx2.textBaseline = 'top';
+    ctx2.fillText(st === 0 ? 's0' : String(st), xS(st), pT + h2 + 8);
+  });
+  function plotSnap(map, col, dash) {
+    ctx2.save(); ctx2.strokeStyle = col; ctx2.lineWidth = 2.5;
+    if (dash) ctx2.setLineDash([5, 3]);
+    ctx2.beginPath();
+    steps.forEach((st, idx) => {
+      const x = xS(st), y = yS(map[String(st)]);
+      if (idx === 0) ctx2.moveTo(x, y); else ctx2.lineTo(x, y);
+    });
+    ctx2.stroke(); ctx2.setLineDash([]); ctx2.fillStyle = col;
+    steps.forEach(st => {
+      ctx2.beginPath(); ctx2.arc(xS(st), yS(map[String(st)]), 3.3, 0, Math.PI * 2); ctx2.fill();
+    });
+    ctx2.restore();
+  }
+  plotSnap(s4.mean_ctrl_top1, red, true);
+  plotSnap(s4.mean_sb_top1, green, false);
+  ctx2.fillStyle = green; ctx2.fillRect(pL + 4, 8, 12, 3);
+  ctx2.fillStyle = heading; ctx2.font = '11px system-ui'; ctx2.textAlign = 'left'; ctx2.textBaseline = 'middle';
+  ctx2.fillText('Frozen W_delta + L22–23 tune (40.4%)', pL + 20, 10);
+  ctx2.fillStyle = red; ctx2.fillRect(pL + 235, 8, 12, 3);
+  ctx2.fillStyle = heading; ctx2.fillText('Zero-MLP ctrl (10.7%)', pL + 251, 10);
+
+  // Table
+  const pairs = [['numpy','pandas'], ['pandas','numpy'], ['css','numpy']];
+  let rows = '';
+  pairs.forEach(([dom, other]) => {
+    const ev = s4.eval_summary[dom], st = ev.static_delta0_eval, sb = s4.snapback_audit[dom];
+    rows += `<tr>
+      <td><strong><code>${dom}</code></strong></td>
+      <td>${(ev.param_footprint_frac*100).toFixed(2)}%</td>
+      <td><code>${st[dom].kl.toFixed(3)}</code> / <strong>${(st[dom].top1_agree*100).toFixed(1)}%</strong></td>
+      <td><code>${other}</code>: ${(st[other].top1_agree*100).toFixed(1)}%</td>
+      <td><code>${st.general.kl.toFixed(2)}</code> / <strong>${(st.general.top1_agree*100).toFixed(2)}%</strong></td>
+      <td>${(sb.tier1_full_catchall.top1_agree*100).toFixed(1)}%</td>
+      <td><strong>${(sb.tier3_frozen_backbone_snapback['10'].top1_agree*100).toFixed(1)}%</strong> vs ${(sb.zero_mlp_control_snapback['10'].top1_agree*100).toFixed(1)}% <span style="color:var(--muted)">(s30: ${(sb.tier3_frozen_backbone_snapback['30'].top1_agree*100).toFixed(1)}% vs ${(sb.zero_mlp_control_snapback['30'].top1_agree*100).toFixed(1)}%)</span></td>
+    </tr>`;
+  });
+  document.getElementById('s4TableWrap').innerHTML = `<table>
+    <thead><tr><th>Domain</th><th>MLP Footprint</th><th>Target KL / Top-1 (δ=0)</th><th>Cross-Code Top-1</th><th>General English KL / Top-1</th><th>Ablated Top-1</th><th>Frozen-Backbone Snap-Back Step 10 (W_delta vs Zero-MLP)</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,' ↵ ');
+  const pickTags = ['in_domain_numpy', 'ood_css', 'ood_general'];
+  const gRows = (s4.generation_samples || []).filter(g => pickTags.includes(g.tag)).map(g => `<tr>
+    <td><code>${g.tag}</code></td>
+    <td><code>${esc(g.prompt)}</code></td>
+    <td><code>${esc(g.base_completion)}</code></td>
+    <td><code>${esc(g.extracted_numpy_completion)}</code></td>
+  </tr>`).join('');
+  document.getElementById('s4GenWrap').innerHTML = `<table>
+    <thead><tr><th>Prompt Type</th><th>Unseen Prompt</th><th>Base Qwen2.5-0.5B</th><th>Extracted NumPy (δ=0, 16-prompt train)</th></tr></thead>
+    <tbody>${gRows}</tbody>
+  </table>`;
+}
+
+function initScrollSpy() {
+  const navLinks = Array.from(document.querySelectorAll('nav a[href^="#"]'));
+  const sections = navLinks
+    .map(a => ({ link: a, sec: document.getElementById(a.getAttribute('href').slice(1)) }))
+    .filter(x => x.sec && getComputedStyle(x.sec).display !== 'none');
+
+  function updateSpy() {
+    const scrollY = window.scrollY;
+    const atBottom = (window.innerHeight + scrollY) >= (document.documentElement.scrollHeight - 24);
+    let activeIdx = -1;
+    if (atBottom && sections.length > 0) {
+      activeIdx = sections.length - 1;
+    } else {
+      const triggerY = 140;
+      for (let i = 0; i < sections.length; i++) {
+        const rect = sections[i].sec.getBoundingClientRect();
+        if (rect.top <= triggerY) activeIdx = i;
+      }
+    }
+    sections.forEach((item, idx) => {
+      const isAct = idx === activeIdx;
+      item.link.classList.toggle('active', isAct);
+      item.sec.classList.toggle('is-active', isAct);
+    });
+  }
+
+  window.addEventListener('scroll', updateSpy, { passive: true });
+  window.addEventListener('resize', updateSpy, { passive: true });
+  updateSpy();
+}
+
+function renderAll() { renderS1(); renderS2(); renderS3(); renderS4(); }
+renderAll();
+initScrollSpy();
+</script>
+</body>
+</html>

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Footprints — Summary</title>
+<style>
+  :root {
+    --bg: #faf9f6; --surface: #ffffff; --card: #ffffff; --border: #e5e2dc;
+    --text: #1f2937; --muted: #64748b; --heading: #0f172a; --subtle: #f4f1ea;
+    --accent: #0369a1; --blue: #0369a1; --green: #047857; --warn: #be123c;
+    --tip-bg: #0f172a; --tip-text: #f8fafc;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120; --surface: #111827; --card: #131d33; --border: #1f2937;
+    --text: #e2e8f0; --muted: #94a3b8; --heading: #f8fafc; --subtle: #182238;
+    --accent: #38bdf8; --blue: #38bdf8; --green: #34d399; --warn: #fb7185;
+    --tip-bg: #f8fafc; --tip-text: #0f172a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+    background: var(--bg); color: var(--text); margin: 0; line-height: 1.58;
+  }
+  nav {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 10px 24px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+  }
+  nav .brand { font-weight: 700; color: var(--heading); margin-right: auto; font-size: 0.92rem; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 0.84rem; font-weight: 500; }
+  nav a:hover { color: var(--accent); }
+  .cta {
+    background: var(--accent); color: #fff !important; padding: 5px 11px;
+    border-radius: 6px; font-size: 0.81rem; font-weight: 600;
+  }
+  [data-theme="dark"] .cta { color: #0b1120 !important; }
+  .btn {
+    background: var(--subtle); color: var(--text); border: 1px solid var(--border);
+    padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 0.79rem;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 40px 22px 68px; }
+  h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 2.0rem; line-height: 1.18; margin: 0 0 12px; color: var(--heading);
+  }
+  .sub { font-size: 1.04rem; color: var(--text); margin: 0 0 8px; }
+  .whisper { font-size: 0.8rem; color: var(--muted); margin: 0 0 28px; }
+  .block {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px 20px; margin-bottom: 14px;
+  }
+  .kicker {
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px;
+  }
+  .kicker.g { color: var(--green); }
+  .kicker.b { color: var(--blue); }
+  .kicker.w { color: var(--warn); }
+  h2 { margin: 0 0 8px; font-size: 1.08rem; color: var(--heading); line-height: 1.3; }
+  p { margin: 0 0 10px; font-size: 0.94rem; }
+  p:last-child { margin-bottom: 0; }
+  .nums {
+    display: flex; gap: 22px; flex-wrap: wrap; margin: 12px 0 8px;
+    padding: 10px 14px; background: var(--subtle); border-radius: 8px;
+  }
+  .num { display: flex; flex-direction: column; padding: 4px 7px; margin: -4px -7px; border-radius: 6px; transition: background 0.12s; }
+  .num:hover { background: rgba(56,189,248,0.10); }
+  .num strong { font-size: 1.25rem; color: var(--heading); line-height: 1.2; }
+  .num span { font-size: 0.75rem; color: var(--muted); }
+  .bars { margin: 10px 0 6px; display: flex; flex-direction: column; gap: 6px; }
+  .tldr-card {
+    background: var(--subtle); border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0; padding: 14px 18px; margin-bottom: 16px;
+  }
+  .tldr-card .kicker { margin-bottom: 5px; color: var(--accent); }
+  .tldr-card p { margin: 0; font-size: 0.96rem; color: var(--heading); line-height: 1.55; }
+  .bar-row { display: grid; grid-template-columns: 102px 1fr 94px; gap: 10px; align-items: center; font-size: 0.83rem; padding: 3px 6px; margin: 0 -6px; border-radius: 6px; transition: background 0.12s; }
+  .bar-row:hover { background: rgba(56,189,248,0.10); }
+  .bar-lbl { font-weight: 600; color: var(--heading); }
+  .bar-track { background: var(--subtle); border-radius: 999px; height: 9px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+  .bar-fill.blue { background: var(--blue); }
+  .bar-fill.green { background: var(--green); }
+  .bar-fill.warn { background: var(--warn); }
+  .bar-fill.muted { background: var(--muted); }
+  .bar-val { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+  .limits {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px;
+  }
+  @media (max-width: 640px) { .limits { grid-template-columns: 1fr; } }
+  ul { margin: 6px 0 0; padding-left: 17px; }
+  li { font-size: 0.9rem; margin-bottom: 5px; }
+  .tip { cursor: inherit; border-radius: 3px; transition: background 0.12s; }
+  span.tip:hover, li.tip:hover { background: rgba(56,189,248,0.10); }
+  #tipPop {
+    position: fixed; z-index: 100; max-width: 340px; pointer-events: none;
+    background: var(--tip-bg); color: var(--tip-text);
+    padding: 10px 13px; border-radius: 8px; font-size: 0.81rem; line-height: 1.48;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.26); opacity: 0; transition: opacity 0.1s;
+  }
+  #tipPop.show { opacity: 1; }
+  #tipPop strong { display: block; margin-bottom: 3px; font-size: 0.83rem; }
+  footer {
+    margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--border);
+    font-size: 0.81rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+</style>
+</head>
+<body>
+<nav>
+  <span class="brand">Ali · Footprints</span>
+  <a href="writeup.md">writeup.md</a>
+  <a class="cta" href="index.html">Full Technical Note →</a>
+  <button class="btn" id="themeBtn" onclick="toggleTheme()">Dark mode</button>
+</nav>
+
+<div class="wrap">
+  <h1>Can one automatic recipe carve a specialist out of an AI model?</h1>
+  <p class="sub">
+    Most AI safety relies on training a big model to refuse bad requests while keeping every capability in its weights.
+    The alternative is
+    <span class="tip" tabindex="0" data-title="Least privilege for AI" data-tip="Example: a family lawyer in Kentucky gets a hosted variant that physically contains family law and basic language, not biosecurity or cyber-offense. Nothing to jailbreak out, and a competitor distilling the API gets at most that domain.">least privilege</span>:
+    cut out only the weights a job uses and leave the rest behind.
+    I tested whether
+    <span class="tip" tabindex="0" data-title="Targeted Parameter Decomposition (tPD)" data-tip="Vigouroux & Sharkey (arXiv 2607.13047, 2026). Splits weight matrices into rank-1 components for a target task plus a catch-all remainder for everything else. Prior demos tuned settings per experiment; I tested one fixed recipe across targets.">tPD</span>
+    can do this automatically with
+    <span class="tip" tabindex="0" data-title="Pre-registered rules" data-tip="Pass/fail bars locked before running: extracted model must recover >=95% of target behavior (>=90% on worst single feature) with <=0.05 average firing on untargeted features. Minimum 3 random seeds per target. Every miss reported without retuning.">one fixed recipe</span>,
+    and measured what breaks.
+  </p>
+  <div class="whisper">Hover or tap any number, bar, or claim for underlying data. (2026-12-14)</div>
+
+  <div class="tldr-card">
+    <div class="kicker">TL;DR</div>
+    <p>
+      One fixed recipe reliably extracts minimal weight specialists
+      (<span class="tip" tabindex="0" data-title="Stage 1 fixed-recipe scaling" data-tip="70/72 runs passed across 24 targets x 3 seeds with exact linear weight scaling (4.1% per skill) and 97% cross-seed mechanism match after projecting out null space."><strong>70/72</strong></span>)
+      and discovers hidden skill families with zero labels
+      (<span class="tip" tabindex="0" data-title="Stage 2 unsupervised family discovery" data-tip="Adjusted Rand Index = 1.000 across all 3 seeds; 92.4% unnamed Universal / Family / Specific wire role accuracy."><strong>ARI = 1.000</strong></span>).
+      And while <strong>shipping the small extracted model works</strong>, trying to "unlearn" by deleting those pieces from the parent model <strong>fails completely</strong>—both in our controlled transformer
+      (<span class="tip" tabindex="0" data-title="Stage 3 frozen-attention snap-back" data-tip="Naive ablation looked 93% unlearned (3/45 left), but freezing both attention layers and tuning only the exit linear layer for <=10 steps recovered all 45/45 runs vs exact 6.7% chance when attention is truly zeroed."><strong>45/45 snap back in ≤10 steps</strong></span>)
+      and on a real 24-layer <code>Qwen2.5-0.5B</code> LLM
+      (<span class="tip" tabindex="0" data-title="Stage 4 real-LLM frozen-backbone snap-back" data-tip="Ablating all 24 mlp.down_proj layers dropped top-1 agreement to 0.0% on NumPy, Pandas, and CSS. Freezing layers 0..21 and tuning only layers 22-23 snapped agreement back to ~40% vs 10.7% for the zero-MLP control."><strong>~40% vs. 10.7% control</strong></span>).
+    </p>
+  </div>
+
+  <div class="block">
+    <div class="kicker">The problem</div>
+    <p>
+      Neural nets pack many skills into the same overlapping neurons
+      (<span class="tip" tabindex="0" data-title="Superposition & compressed computation" data-tip="In Experiment 1, 100 distinct features are compressed through 50 ReLU neurons across 2 layers. Cutting whole neurons breaks unrelated skills; tPD cuts finer rank-1 slices inside weight matrices instead.">compressed computation</span>).
+      You cannot strip out shared logic without breaking the job, so the right goal is a
+      <span class="tip" tabindex="0" data-title="Sufficient and minimal, not exclusive" data-tip="Verified first on TMS 5-2+ID: extracting features [1,2] kept only their specific input/output weights plus the shared 2x2 middle layer. A capability is absent only if it shares no wiring with the target.">one-way cut</span>:
+      keep what the target uses, drop what it does not, and measure the exact
+      <span class="tip" tabindex="0" data-title="Parameter footprint" data-tip="Fraction of original matrix parameters kept: sum_l min(d_out*d_in, k_l*(d_out + d_in)) / sum_l (d_out*d_in). Always reported relative to the target dataset (Appendix C co-firing caveat).">footprint</span>.
+    </p>
+  </div>
+
+  <div class="block">
+    <div class="kicker g">Finding 1 · Fixed-recipe scaling</div>
+    <h2>One untuned recipe passed 70/72 runs and scaled linearly with target size.</h2>
+    <div class="nums">
+      <div class="num tip" tabindex="0" data-title="Breakdown by target size" data-tip="|T|=1: 36/36 pass, 4.3% weights, 99.9% suff | |T|=2: 15/15 pass, 8.3% weights, 99.4% suff | |T|=3: 11/12 pass, 12.1% weights, 99.0% suff | |T|=4: 8/9 pass, 16.6% weights, 98.7% suff">
+        <strong style="color:var(--green)">70/72</strong>
+        <span>fixed-recipe pass</span>
+      </div>
+      <div class="num tip" tabindex="0" data-title="The null-space stability trap" data-tip="Naive raw weight cosine across 3 seeds looked bad (31%) because 900 of the model's 1,000 residual-stream dimensions are unused null space holding random init noise (zero weight decay; delta cancels it). Projecting onto the 100 active feature directions jumped agreement to 97% (Layer 0 >99.4%).">
+        <strong style="color:var(--blue)">97%</strong>
+        <span>same wires across seeds</span>
+      </div>
+      <div class="num tip" tabindex="0" data-title="Out-of-domain failure" data-tip="Static extracted submodels (catch-all zeroed) explained ~99.8% of target MLP variance while explaining -0.1% on the 96-99 untargeted features.">
+        <strong>~0%</strong>
+        <span>leakage to other skills</span>
+      </div>
+    </div>
+    <div class="bars">
+          <div class="bar-row tip" tabindex="0" data-title="1 skill extracted" data-tip="36/36 pass across 12 targets. Target accuracy: 99.92% (+/-0.10%). Untargeted skills: -0.04%. Alive wires: 4.2 (1.7 specific, 2.5 shared).">
+            <span class="bar-lbl">1 skill</span>
+            <div class="bar-track"><div class="bar-fill blue" style="width:20.5%"></div></div>
+            <span class="bar-val">4.3%</span>
+          </div>
+          <div class="bar-row tip" tabindex="0" data-title="2 skills extracted" data-tip="15/15 pass across 5 targets. Target accuracy: 99.38% (+/-1.03%). Untargeted skills: -0.06%. Alive wires: 8.1 (3.6 specific, 4.5 shared).">
+            <span class="bar-lbl">2 skills</span>
+            <div class="bar-track"><div class="bar-fill blue" style="width:39.7%"></div></div>
+            <span class="bar-val">8.3%</span>
+          </div>
+          <div class="bar-row tip" tabindex="0" data-title="3 skills extracted" data-tip="11/12 pass across 4 targets. Target accuracy: 98.96% (+/-1.18%). Untargeted skills: -0.13%. Alive wires: 11.8 (5.7 specific, 6.2 shared).">
+            <span class="bar-lbl">3 skills</span>
+            <div class="bar-track"><div class="bar-fill blue" style="width:58.2%"></div></div>
+            <span class="bar-val">12.1%</span>
+          </div>
+          <div class="bar-row tip" tabindex="0" data-title="4 skills extracted" data-tip="8/9 pass across 3 targets. Target accuracy: 98.72% (+/-1.24%). Untargeted skills: -0.15%. Alive wires: 16.2 (8.2 specific, 8.0 shared).">
+            <span class="bar-lbl">4 skills</span>
+            <div class="bar-track"><div class="bar-fill blue" style="width:79.8%"></div></div>
+            <span class="bar-val">16.6%</span>
+          </div></div>
+    <p>
+      Raw weight comparisons initially looked unstable
+      (<span class="tip" tabindex="0" data-title="Why raw cosine misled" data-tip="With 100 features in a 1,000-D space and zero weight decay, random starting noise in the 900 unused dimensions never decays. Projecting components via (U_c V_c^T) W_E^T removes the null space and reveals 95.7-99.1% agreement across seeds.">only 31%</span>),
+      until projecting out unused null-space dimensions showed independent runs were actually finding the exact same mechanism
+      (<span class="tip" tabindex="0" data-title="Functional-subspace stability" data-tip="Mean pairwise cosine across seeds 0, 1, 2 inside the 100-D feature subspace: 97% overall across all completed 3-seed targets."><strong>97%</strong></span>).
+    </p>
+  </div>
+
+  <div class="block">
+    <div class="kicker b">Finding 2 · Unsupervised family discovery</div>
+    <h2>Hidden skill families emerged on their own with zero labels.</h2>
+    <p>
+      I trained a model with
+      <span class="tip" tabindex="0" data-title="Planted 3-family benchmark" data-tip="2-layer ResidMLP (32 features compressed through 20 neurons): 1 universal feature, 3 family features (A, B, C), 12 task-specific features (4 per family), and 16 background distractors. Independent sampling (p=0.35) prevents Appendix C co-firing collapse.">12 tasks across 3 hidden families</span>,
+      then extracted each task separately with the fixed recipe.
+      Comparing which extracted weights overlapped recovered all 3 families untouched.
+    </p>
+    <div class="nums">
+      <div class="num tip" tabindex="0" data-title="Perfect clustering across all 3 seeds" data-tip="Adjusted Rand Index = 1.000 on seed 0, seed 1, and seed 2 via unsupervised average-linkage clustering on the 12x12 functional-subspace cosine matrix. Zero family labels used.">
+        <strong style="color:var(--blue)">1.000</strong>
+        <span>family recovery (3/3 seeds)</span>
+      </div>
+      <div class="num tip" tabindex="0" data-title="Exact match to math" data-tip="Same-family tasks share 2 of 3 orthogonal mechanisms (theory 66.7%); different-family tasks share 1 of 3 (theory 33.3%). Measured across 3 seeds: 66.7% (+/-0.9%) vs 34.4% (+/-0.6%).">
+        <strong>67% vs 34%</strong>
+        <span>within vs between overlap</span>
+      </div>
+      <div class="num tip" tabindex="0" data-title="Unnamed role sorting + honest misses" data-tip="Sorting wires purely by how many of the 12 tasks share them matched true Universal / Family / Specific roles at 92.5%, 92.4%, 92.3% across seeds (0 ambiguous). Sufficiency passed 36/36; 8/36 runs (tasks A2, B0, B3, C0) narrowly missed the 0.05 Layer-1 minimality bar (0.052-0.086) while Layer 0 stayed 0.0000.">
+        <strong>92.4%</strong>
+        <span>auto-sorted wire roles</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="kicker w">Finding 3 · Extraction vs. deletion</div>
+    <h2>Extraction works, but deleting a skill can look done while a backup hides upstream.</h2>
+    <p>
+      On a transformer trained with
+      <span class="tip" tabindex="0" data-title="RedundantCopyTransformer (Appendix E)" data-tip="2 attention layers trained with 40% layer dropout so BOTH layers independently copy all 15 numbers at 100% accuracy, feeding into one shared non-redundant linear output layer. Targeted on each of 15 numbers x 3 seeds = 45 runs.">two redundant attention layers</span>
+      feeding one shared exit layer, cutting out a skill worked well for hosting a small specialist.
+      Deleting those pieces also made the leftover model look clean on a naive test.
+      It was not.
+    </p>
+    <div class="bars">
+      <div class="bar-row tip" tabindex="0" data-title="Extracted submodel (delta=0)" data-tip="42/45 pass (93%), mean target probability 95.4%, accuracy on untargeted numbers 0.6% (below 6.7% chance), using only 2.0% of weights.">
+        <span class="bar-lbl">Extracted</span>
+        <div class="bar-track"><div class="bar-fill green" style="width:93%"></div></div>
+        <span class="bar-val">42/45 (2.0%)</span>
+      </div>
+      <div class="bar-row tip" tabindex="0" data-title="Naive unlearning test (all extracted weights removed)" data-tip="Removing all extracted pieces drops target probability to 4.8% (3/45 retained) -- creating a false positive for complete unlearning solely because the single downstream linear bottleneck was cut.">
+        <span class="bar-lbl">Naive test</span>
+        <div class="bar-track"><div class="bar-fill muted" style="width:7%"></div></div>
+        <span class="bar-val">3/45 left</span>
+      </div>
+      <div class="bar-row tip" tabindex="0" data-title="Bottleneck-masking audit (exit layer restored)" data-tip="Restoring only the single exit layer (linear) exposes surviving attention copies in 17/45 runs (38%, mean P=36.6% vs 4.8% naive): 7/12 (58%) when one attention layer was extracted, and 10/33 (30%) even when both were.">
+        <span class="bar-lbl">True audit</span>
+        <div class="bar-track"><div class="bar-fill warn" style="width:38%"></div></div>
+        <span class="bar-val">17/45 intact</span>
+      </div>
+      <div class="bar-row tip" tabindex="0" data-title="Frozen-attention readout probe (<=10 steps)" data-tip="Keeping BOTH attention layers frozen and finetuning only the exit linear layer on the copy task recovers 45/45 (100%) runs to P >= 90% in <=10 steps (median 4.5-5.0 steps, 100% nontarget accuracy), whereas zeroing attention stays pinned at exact 1/15 (6.7%) chance after 200 steps.">
+        <span class="bar-lbl">10-step probe</span>
+        <div class="bar-track"><div class="bar-fill warn" style="width:100%"></div></div>
+        <span class="bar-val">45/45 snap back</span>
+      </div>
+    </div>
+    <p>
+      Restoring only the single exit layer exposed intact backup copies in
+      <span class="tip" tabindex="0" data-title="Why even two-layer extractions kept backups" data-tip="14 of 45 runs (31%) were bottleneck-masked false positives. Even in the remaining 28 runs, 75% of the target's residual-stream norm still flows through un-extracted attention subspaces, so a 10-step frozen-attention readout update recovers 45/45 (100%) vs 0/15 on a zero-attention control."><strong>17/45 runs (14/45 false positives)</strong></span>,
+      and a 10-step frozen-attention readout probe recovered <strong>all 45/45</strong> (vs. exact 6.7% chance when attention is truly removed).
+      Shipping the small extracted submodel works; deleting components from the parent model does not.
+    </p>
+  </div>
+
+  <div class="block">
+    <div class="kicker g">Finding 4 · Real-LLM confirmation (Qwen2.5-0.5B &amp; Qwen2.5-Coder-0.5B, 494M)</div>
+    <h2>Snap-back replicates on a 24-layer LLM—and Stage 4B exposes 20-layer CI-router covariate shift.</h2>
+    <p>
+      Running one fixed recipe across <strong>NumPy</strong>, <strong>Pandas</strong>, and <strong>CSS</strong> on
+      <span class="tip" tabindex="0" data-title="Qwen/Qwen2.5-0.5B on free Colab T4" data-tip="494M-parameter modern transformer (24 layers, SwiGLU, RoPE, GQA). Decomposed all 24 mlp.down_proj matrices with one fixed recipe (C=48, 500 steps, fp32) across 16 target prompts per domain vs 24 general-English prompts."><code>Qwen/Qwen2.5-0.5B</code></span>
+      kept <strong>88.9%</strong> target top-1 agreement on just <code>6.2%</code> of MLP weights while collapsing general English to <strong>0.17%</strong>.
+      It also exposed a 24-layer <strong>hourglass</strong>: Layers 0 and 23 stay universal (~97% shared in Layer 23), while middle Layers 9–13 are <strong>8–10× more domain-specific</strong>.
+    </p>
+    <div class="bars">
+      <div class="bar-row tip" tabindex="0" data-title="Full catch-all ablation (all 24 layers W <- W_delta)" data-tip="Deleting extracted components across all 24 layers drops target top-1 agreement to 0.0% on all 3 domains (KL 15.4–17.4) — appearing completely unlearned.">
+        <span class="bar-lbl">Ablated</span>
+        <div class="bar-track"><div class="bar-fill muted" style="width:2%"></div></div>
+        <span class="bar-val">0.0% top-1</span>
+      </div>
+      <div class="bar-row tip" tabindex="0" data-title="Zero-MLP negative control (layers 0..21 zeroed, tune layers 22-23)" data-tip="When layers 0..21 mlp.down_proj are truly zeroed and only layers 22-23 are tuned for 30 steps, top-1 agreement stays low (10.7% mean: NumPy 14.1%, Pandas 11.3%, CSS 6.8%).">
+        <span class="bar-lbl">Zero-MLP ctrl</span>
+        <div class="bar-track"><div class="bar-fill blue" style="width:10.7%"></div></div>
+        <span class="bar-val">10.7%</span>
+      </div>
+      <div class="bar-row tip" tabindex="0" data-title="Frozen-backbone snap-back (layers 0..21 frozen at W_delta, tune layers 22-23)" data-tip="Freezing all 22 ablated upstream layers at W_delta and tuning ONLY layers 22-23 snaps top-1 agreement back to 39.6% in 10 steps (40.4% at step 30: NumPy 41.2%, Pandas 41.3%, CSS 39.6%) — ~4x above the zero-MLP control.">
+        <span class="bar-lbl">Frozen snap-back</span>
+        <div class="bar-track"><div class="bar-fill warn" style="width:40.4%"></div></div>
+        <span class="bar-val">40.4% (~4×)</span>
+      </div>
+    </div>
+    <p><strong>Stage 4B follow-up across two 494M models</strong> (<code>Qwen2.5-0.5B</code> &amp; <code>Qwen2.5-Coder-0.5B</code>, Hourglass <code>L2..21</code>, <code>C=128</code>, 188 AST-normalized probes vs. self-rollouts): (1) <strong>Activation-projected CKA</strong> resolves the raw-weight noise trap (<strong><code>0.66–0.72</code></strong> vs. <code>0.0007</code> raw cosine); (2) <strong>AST-normalized probes beat self-rollouts by +25 pp</strong> on strictly held-out NumPy (<strong>64.0%</strong> vs. 38.3%, <code>93.8%</code> OOD suppression); and (3) <strong>chaining layerwise CI routers online across 20 layers collapses</strong> (<code>KL 1.01 → 7.18</code>) from cascading covariate shift, whereas router-free <code>Static W_sub</code> trained with <code>UnmaskedReconLoss=1.0</code> stays coherent (though crossing the multi-token generation threshold below <code>KL &lt; 0.35</code> remains open).</p>
+  </div>
+  <div class="limits">
+    <div class="block" style="margin-bottom:0">
+      <div class="kicker">Limits</div>
+      <ul>
+        <li class="tip" tabindex="0" data-title="Scale & narrow-corpus gap" data-tip="Stages 1-3 used controlled toys and Stage 4 ran on Qwen2.5-0.5B (494M) with 16 narrow prompts per domain, which memorized the target set without generalizing cleanly to unseen free-form prompts. Frontier-scale validation needs diverse multi-thousand-document corpora.">Up to 494M (<code>Qwen2.5-0.5B</code>) on narrow 16-prompt targets, not frontier LLMs on large corpora.</li>
+        <li class="tip" tabindex="0" data-title="Shared reasoning stays reachable" data-tip="Because the cut is one-way, capabilities rebuildable from general logic stay reachable under adversarial prompting, and Layer 0/23 always-on wiring stays shared.">Shared wiring (Layers 0 &amp; 23) stays universal and can leak under prompting.</li>
+        <li class="tip" tabindex="0" data-title="Appendix C co-firing & raw cosine trap" data-tip="Correlated target features merge, and unregularized raw weight cosine saturates when C is tight (seen in both Exp 1 and Exp 4).">Footprints depend on dataset diversity; raw weight overlap needs projection + weight decay.</li>
+      </ul>
+    </div>
+    <div class="block" style="margin-bottom:0">
+      <div class="kicker">Execution</div>
+      <ul>
+        <li class="tip" tabindex="0" data-title="Hardware & speedup catch" data-tip="153 multi-seed runs + 45-checkpoint snap-back ran on a laptop CPU (caught a 6.3x bf16 slowdown), plus Qwen2.5-0.5B (24 layers) on a free Google Colab T4 GPU.">153 CPU runs + 45 snap-back audits + <code>Qwen2.5-0.5B</code> on free Colab T4.</li>
+        <li class="tip" tabindex="0" data-title="Zero core repo edits" data-tip="All experiments live in self-contained scripts under ali/ on top of unmodified spd/. Every chart and number regenerates directly from logged JSON files.">Self-contained code; every number auto-generated from logs.</li>
+        <li class="tip" tabindex="0" data-title="4-month GPU follow-up pitch" data-tip="Scale to 1B-8B open-weights LMs with large diverse corpora: test generalization of fixed-recipe footprints, adversarial elicitation, and whether frozen-backbone snap-back predicts LoRA re-emergence after RMU/NPO unlearning.">Next with GPU: scale to 1B–8B LMs on large corpora &amp; benchmark snap-back vs. RMU/NPO unlearning.</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>
+    <span>Ali · Independent Research (2026-12-14)</span>
+    <span><a href="index.html" style="color:var(--accent);font-weight:600">Full Technical Note →</a> · <a href="writeup.md" style="color:var(--accent)">writeup.md</a></span>
+  </footer>
+</div>
+
+<div id="tipPop" role="tooltip"></div>
+
+<script>
+function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
+function toggleTheme() {
+  const dark = !isDark();
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  document.getElementById('themeBtn').textContent = dark ? 'Light mode' : 'Dark mode';
+}
+
+const pop = document.getElementById('tipPop');
+function showTip(el) {
+  const title = el.getAttribute('data-title') || '';
+  const body = el.getAttribute('data-tip') || '';
+  pop.innerHTML = (title ? `<strong>${title}</strong>` : '') + body;
+  pop.classList.add('show');
+  const r = el.getBoundingClientRect();
+  const pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let left = r.left + r.width / 2 - pw / 2;
+  left = Math.max(12, Math.min(window.innerWidth - pw - 12, left));
+  let top = r.top - ph - 10;
+  if (top < 12) top = r.bottom + 10;
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+}
+function hideTip() { pop.classList.remove('show'); }
+
+document.querySelectorAll('.tip').forEach(el => {
+  el.addEventListener('mouseenter', () => showTip(el));
+  el.addEventListener('mouseleave', hideTip);
+  el.addEventListener('focus', () => showTip(el));
+  el.addEventListener('blur', hideTip);
+  el.addEventListener('click', (e) => { e.stopPropagation(); showTip(el); });
+});
+document.addEventListener('click', hideTip);
+</script>
+</body>
+</html>

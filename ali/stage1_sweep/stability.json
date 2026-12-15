@@ -1,0 +1,816 @@
+{
+  "42": {
+    "target_indices": [
+      42
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.9825743436813354,
+    "mlp_in_feat_min_cos": 0.9681474566459656,
+    "mlp_out_feat_cos": 0.8055345416069031,
+    "mlp_out_feat_min_cos": 0.7183498740196228,
+    "overall_feat_cos": 0.8940544426441193,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9958301981290182,
+      "layers.0.mlp_out": 0.8071387012799581,
+      "layers.1.mlp_in": 0.9693184892336527,
+      "layers.1.mlp_out": 0.803930381933848
+    },
+    "mlp_in_mean_cos": 0.38409186402956647,
+    "mlp_in_min_cos": 0.34078243374824524,
+    "mlp_out_mean_cos": 0.10726026259362698,
+    "mlp_out_min_cos": 0.05984394624829292,
+    "overall_mean_cos": 0.24567606331159672,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.4181061287720998,
+      "layers.0.mlp_out": 0.13364255676666895,
+      "layers.1.mlp_in": 0.3500775992870331,
+      "layers.1.mlp_out": 0.08087796842058499
+    }
+  },
+  "5": {
+    "target_indices": [
+      5
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.9571543236573538,
+    "mlp_in_feat_min_cos": 0.8880526423454285,
+    "mlp_out_feat_cos": 0.8030932645003,
+    "mlp_out_feat_min_cos": 0.6787025928497314,
+    "overall_feat_cos": 0.8801237940788269,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9965828061103821,
+      "layers.0.mlp_out": 0.8061319788297018,
+      "layers.1.mlp_in": 0.9177258412043253,
+      "layers.1.mlp_out": 0.8000545501708984
+    },
+    "mlp_in_mean_cos": 0.3255874067544937,
+    "mlp_in_min_cos": 0.2031238079071045,
+    "mlp_out_mean_cos": 0.09754531954725583,
+    "mlp_out_min_cos": 0.0746908187866211,
+    "overall_mean_cos": 0.21156636315087476,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.38685065507888794,
+      "layers.0.mlp_out": 0.10454961905876796,
+      "layers.1.mlp_in": 0.2643241584300995,
+      "layers.1.mlp_out": 0.09054102003574371
+    }
+  },
+  "5,15": {
+    "target_indices": [
+      5,
+      15
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.9855235616366068,
+    "mlp_in_feat_min_cos": 0.9450292587280273,
+    "mlp_out_feat_cos": 0.7754064450661341,
+    "mlp_out_feat_min_cos": 0.5433748364448547,
+    "overall_feat_cos": 0.8804650033513705,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9957316716512045,
+      "layers.0.mlp_out": 0.8395748933156332,
+      "layers.1.mlp_in": 0.9753154516220093,
+      "layers.1.mlp_out": 0.7112379968166351
+    },
+    "mlp_in_mean_cos": 0.3083844135204951,
+    "mlp_in_min_cos": 0.20053286850452423,
+    "mlp_out_mean_cos": 0.08549942293514808,
+    "mlp_out_min_cos": 0.041029468178749084,
+    "overall_mean_cos": 0.1969419182278216,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.3101755852500598,
+      "layers.0.mlp_out": 0.11753450085719426,
+      "layers.1.mlp_in": 0.30659324179093045,
+      "layers.1.mlp_out": 0.0534643450131019
+    }
+  },
+  "23,68": {
+    "target_indices": [
+      23,
+      68
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.9896438668171564,
+    "mlp_in_feat_min_cos": 0.9741509556770325,
+    "mlp_out_feat_cos": 0.9117073168357214,
+    "mlp_out_feat_min_cos": 0.8402184844017029,
+    "overall_feat_cos": 0.9506755918264389,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9956681132316589,
+      "layers.0.mlp_out": 0.9043924709161123,
+      "layers.1.mlp_in": 0.983619620402654,
+      "layers.1.mlp_out": 0.9190221627553304
+    },
+    "mlp_in_mean_cos": 0.3201939600209395,
+    "mlp_in_min_cos": 0.2007436901330948,
+    "mlp_out_mean_cos": 0.11727092353006204,
+    "mlp_out_min_cos": 0.07116558402776718,
+    "overall_mean_cos": 0.21873244177550077,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.3407823219895363,
+      "layers.0.mlp_out": 0.13061620915929475,
+      "layers.1.mlp_in": 0.2996055980523427,
+      "layers.1.mlp_out": 0.10392563790082932
+    }
+  },
+  "5,15,25": {
+    "target_indices": [
+      5,
+      15,
+      25
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.9887618256939782,
+    "mlp_in_feat_min_cos": 0.9591255187988281,
+    "mlp_out_feat_cos": 0.7569995886749692,
+    "mlp_out_feat_min_cos": 0.5545318126678467,
+    "overall_feat_cos": 0.8728807071844736,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9941758314768473,
+      "layers.0.mlp_out": 0.7518712613317702,
+      "layers.1.mlp_in": 0.9833478199111091,
+      "layers.1.mlp_out": 0.7621279160181681
+    },
+    "mlp_in_mean_cos": 0.30494505829281277,
+    "mlp_in_min_cos": 0.22438021004199982,
+    "mlp_out_mean_cos": 0.08199959796749884,
+    "mlp_out_min_cos": 0.01928352378308773,
+    "overall_mean_cos": 0.1934723281301558,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.3027993010150062,
+      "layers.0.mlp_out": 0.09195007218254937,
+      "layers.1.mlp_in": 0.30709081557061935,
+      "layers.1.mlp_out": 0.07204912375244829
+    }
+  },
+  "10,40,70": {
+    "target_indices": [
+      10,
+      40,
+      70
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.9836814138624403,
+    "mlp_in_feat_min_cos": 0.9549210071563721,
+    "mlp_out_feat_cos": 0.709543764591217,
+    "mlp_out_feat_min_cos": 0.41277778148651123,
+    "overall_feat_cos": 0.8466125892268287,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9945883287323846,
+      "layers.0.mlp_out": 0.7161877552668253,
+      "layers.1.mlp_in": 0.972774498992496,
+      "layers.1.mlp_out": 0.7028997739156088
+    },
+    "mlp_in_mean_cos": 0.28315086166063946,
+    "mlp_in_min_cos": 0.15383611619472504,
+    "mlp_out_mean_cos": 0.08403011111335622,
+    "mlp_out_min_cos": 0.028807571157813072,
+    "overall_mean_cos": 0.18359048638699782,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.3481643365489112,
+      "layers.0.mlp_out": 0.10412835412555271,
+      "layers.1.mlp_in": 0.2181373867723677,
+      "layers.1.mlp_out": 0.06393186810115974
+    }
+  },
+  "5,15,25,35": {
+    "target_indices": [
+      5,
+      15,
+      25,
+      35
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.9681356946627299,
+    "mlp_in_feat_min_cos": 0.7620468139648438,
+    "mlp_out_feat_cos": 0.767509197195371,
+    "mlp_out_feat_min_cos": 0.5177351236343384,
+    "overall_feat_cos": 0.8678224459290504,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9938670843839645,
+      "layers.0.mlp_out": 0.7288749068975449,
+      "layers.1.mlp_in": 0.9424043049414953,
+      "layers.1.mlp_out": 0.8061434874931971
+    },
+    "mlp_in_mean_cos": 0.2632986220220725,
+    "mlp_in_min_cos": 0.14199328422546387,
+    "mlp_out_mean_cos": 0.09022693304965894,
+    "mlp_out_min_cos": 0.05424635112285614,
+    "overall_mean_cos": 0.1767627775358657,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.29592064395546913,
+      "layers.0.mlp_out": 0.10561310996611913,
+      "layers.1.mlp_in": 0.23067660008867583,
+      "layers.1.mlp_out": 0.07484075613319874
+    }
+  },
+  "0": {
+    "target_indices": [
+      0
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.9853846728801727,
+    "mlp_in_feat_min_cos": 0.9685958623886108,
+    "mlp_out_feat_cos": 0.8303205271561941,
+    "mlp_out_feat_min_cos": 0.7329458594322205,
+    "overall_feat_cos": 0.9078526000181834,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9959247509638468,
+      "layers.0.mlp_out": 0.8778273463249207,
+      "layers.1.mlp_in": 0.9748445947964987,
+      "layers.1.mlp_out": 0.7828137079874674
+    },
+    "mlp_in_mean_cos": 0.3654056191444397,
+    "mlp_in_min_cos": 0.270161896944046,
+    "mlp_out_mean_cos": 0.10314674923817317,
+    "mlp_out_min_cos": 0.05589624494314194,
+    "overall_mean_cos": 0.23427618419130644,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.4019733667373657,
+      "layers.0.mlp_out": 0.12198309848705928,
+      "layers.1.mlp_in": 0.32883787155151367,
+      "layers.1.mlp_out": 0.08431039998928706
+    }
+  },
+  "17": {
+    "target_indices": [
+      17
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.9906690816084543,
+    "mlp_in_feat_min_cos": 0.9792570471763611,
+    "mlp_out_feat_cos": 0.9184837639331818,
+    "mlp_out_feat_min_cos": 0.8745175004005432,
+    "overall_feat_cos": 0.9545764227708181,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.996207594871521,
+      "layers.0.mlp_out": 0.91583651304245,
+      "layers.1.mlp_in": 0.9851305683453878,
+      "layers.1.mlp_out": 0.9211310148239136
+    },
+    "mlp_in_mean_cos": 0.304453286031882,
+    "mlp_in_min_cos": 0.23789407312870026,
+    "mlp_out_mean_cos": 0.11454312006632487,
+    "mlp_out_min_cos": 0.07884138822555542,
+    "overall_mean_cos": 0.2094982030491034,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.32800309856732685,
+      "layers.0.mlp_out": 0.123785895605882,
+      "layers.1.mlp_in": 0.2809034734964371,
+      "layers.1.mlp_out": 0.10530034452676773
+    }
+  },
+  "25": {
+    "target_indices": [
+      25
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.9571435749530792,
+    "mlp_in_feat_min_cos": 0.8774586319923401,
+    "mlp_out_feat_cos": 0.8434718946615855,
+    "mlp_out_feat_min_cos": 0.6724493503570557,
+    "overall_feat_cos": 0.9003077348073324,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9965879519780477,
+      "layers.0.mlp_out": 0.9142092068990072,
+      "layers.1.mlp_in": 0.9176991979281107,
+      "layers.1.mlp_out": 0.7727345824241638
+    },
+    "mlp_in_mean_cos": 0.2703030506769816,
+    "mlp_in_min_cos": 0.2137811779975891,
+    "mlp_out_mean_cos": 0.1124078060189883,
+    "mlp_out_min_cos": 0.08000336587429047,
+    "overall_mean_cos": 0.19135542834798494,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.29116255044937134,
+      "layers.0.mlp_out": 0.1244985635081927,
+      "layers.1.mlp_in": 0.2494435509045919,
+      "layers.1.mlp_out": 0.10031704852978389
+    }
+  },
+  "33": {
+    "target_indices": [
+      33
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.9943366646766663,
+    "mlp_in_feat_min_cos": 0.9928165078163147,
+    "mlp_out_feat_cos": 0.8622577985127767,
+    "mlp_out_feat_min_cos": 0.794576108455658,
+    "overall_feat_cos": 0.9282972315947214,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9946283300717672,
+      "layers.0.mlp_out": 0.8834447264671326,
+      "layers.1.mlp_in": 0.9940449992815653,
+      "layers.1.mlp_out": 0.8410708705584208
+    },
+    "mlp_in_mean_cos": 0.3323981761932373,
+    "mlp_in_min_cos": 0.2598316967487335,
+    "mlp_out_mean_cos": 0.10410936425129573,
+    "mlp_out_min_cos": 0.07949201762676239,
+    "overall_mean_cos": 0.21825377022226652,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.2948027352492015,
+      "layers.0.mlp_out": 0.12027449657519658,
+      "layers.1.mlp_in": 0.36999361713727313,
+      "layers.1.mlp_out": 0.08794423192739487
+    }
+  },
+  "50": {
+    "target_indices": [
+      50
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.9819889465967814,
+    "mlp_in_feat_min_cos": 0.9534152746200562,
+    "mlp_out_feat_cos": 0.8526594440142313,
+    "mlp_out_feat_min_cos": 0.7164611220359802,
+    "overall_feat_cos": 0.9173241953055064,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9980745712916056,
+      "layers.0.mlp_out": 0.9083227713902792,
+      "layers.1.mlp_in": 0.9659033219019572,
+      "layers.1.mlp_out": 0.7969961166381836
+    },
+    "mlp_in_mean_cos": 0.3702232738335927,
+    "mlp_in_min_cos": 0.278362900018692,
+    "mlp_out_mean_cos": 0.12463145330548286,
+    "mlp_out_min_cos": 0.0801471471786499,
+    "overall_mean_cos": 0.2474273635695378,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.44884228706359863,
+      "layers.0.mlp_out": 0.15000038842360178,
+      "layers.1.mlp_in": 0.29160426060358685,
+      "layers.1.mlp_out": 0.09926251818736394
+    }
+  },
+  "58": {
+    "target_indices": [
+      58
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.9607959389686584,
+    "mlp_in_feat_min_cos": 0.8937503099441528,
+    "mlp_out_feat_cos": 0.8167101939519247,
+    "mlp_out_feat_min_cos": 0.5995926856994629,
+    "overall_feat_cos": 0.8887530664602915,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9948168595631918,
+      "layers.0.mlp_out": 0.8703919251759847,
+      "layers.1.mlp_in": 0.9267750183741251,
+      "layers.1.mlp_out": 0.7630284627278646
+    },
+    "mlp_in_mean_cos": 0.2885852133234342,
+    "mlp_in_min_cos": 0.20620697736740112,
+    "mlp_out_mean_cos": 0.11127564621468385,
+    "mlp_out_min_cos": 0.05955832079052925,
+    "overall_mean_cos": 0.19993042976905903,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.31872738401095074,
+      "layers.0.mlp_out": 0.1356883098681768,
+      "layers.1.mlp_in": 0.25844304263591766,
+      "layers.1.mlp_out": 0.08686298256119092
+    }
+  },
+  "67": {
+    "target_indices": [
+      67
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.9898410737514496,
+    "mlp_in_feat_min_cos": 0.9841079115867615,
+    "mlp_out_feat_cos": 0.9010319411754608,
+    "mlp_out_feat_min_cos": 0.8626165390014648,
+    "overall_feat_cos": 0.9454365074634552,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9945343931516012,
+      "layers.0.mlp_out": 0.8915918072064718,
+      "layers.1.mlp_in": 0.985147754351298,
+      "layers.1.mlp_out": 0.9104720751444498
+    },
+    "mlp_in_mean_cos": 0.27494586755832034,
+    "mlp_in_min_cos": 0.16357146203517914,
+    "mlp_out_mean_cos": 0.13718494152029356,
+    "mlp_out_min_cos": 0.10327256470918655,
+    "overall_mean_cos": 0.20606540453930697,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.25718043744564056,
+      "layers.0.mlp_out": 0.151496022939682,
+      "layers.1.mlp_in": 0.2927112976710002,
+      "layers.1.mlp_out": 0.1228738601009051
+    }
+  },
+  "75": {
+    "target_indices": [
+      75
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.9909796516100565,
+    "mlp_in_feat_min_cos": 0.9838948845863342,
+    "mlp_out_feat_cos": 0.7862842082977295,
+    "mlp_out_feat_min_cos": 0.681747555732727,
+    "overall_feat_cos": 0.8886319299538931,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9962794383366903,
+      "layers.0.mlp_out": 0.8434677124023438,
+      "layers.1.mlp_in": 0.9856798648834229,
+      "layers.1.mlp_out": 0.7291007041931152
+    },
+    "mlp_in_mean_cos": 0.31165075798829395,
+    "mlp_in_min_cos": 0.2610129714012146,
+    "mlp_out_mean_cos": 0.11002631609638532,
+    "mlp_out_min_cos": 0.05790719389915466,
+    "overall_mean_cos": 0.21083853704233965,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.3217153151830037,
+      "layers.0.mlp_out": 0.15045246481895447,
+      "layers.1.mlp_in": 0.30158620079358417,
+      "layers.1.mlp_out": 0.06960016737381618
+    }
+  },
+  "84": {
+    "target_indices": [
+      84
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.9929159780343374,
+    "mlp_in_feat_min_cos": 0.9870191216468811,
+    "mlp_out_feat_cos": 0.8659848570823669,
+    "mlp_out_feat_min_cos": 0.8268011212348938,
+    "overall_feat_cos": 0.9294504175583521,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9966538349787394,
+      "layers.0.mlp_out": 0.8642921249071757,
+      "layers.1.mlp_in": 0.9891781210899353,
+      "layers.1.mlp_out": 0.8676775892575582
+    },
+    "mlp_in_mean_cos": 0.38692626853783924,
+    "mlp_in_min_cos": 0.28515908122062683,
+    "mlp_out_mean_cos": 0.11588358630736668,
+    "mlp_out_min_cos": 0.08823410421609879,
+    "overall_mean_cos": 0.25140492742260295,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.4177002012729645,
+      "layers.0.mlp_out": 0.1280367597937584,
+      "layers.1.mlp_in": 0.35615233580271405,
+      "layers.1.mlp_out": 0.10373041282097499
+    }
+  },
+  "92": {
+    "target_indices": [
+      92
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.9845844407876333,
+    "mlp_in_feat_min_cos": 0.9684411883354187,
+    "mlp_out_feat_cos": 0.787796288728714,
+    "mlp_out_feat_min_cos": 0.7047834396362305,
+    "overall_feat_cos": 0.8861903647581736,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9968851407368978,
+      "layers.0.mlp_out": 0.7709458867708842,
+      "layers.1.mlp_in": 0.9722837408383688,
+      "layers.1.mlp_out": 0.8046466906865438
+    },
+    "mlp_in_mean_cos": 0.37027022739251453,
+    "mlp_in_min_cos": 0.2143111675977707,
+    "mlp_out_mean_cos": 0.0955475380178541,
+    "mlp_out_min_cos": 0.0071983435191214085,
+    "overall_mean_cos": 0.2329088827051843,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.4879697461922963,
+      "layers.0.mlp_out": 0.1485137070218722,
+      "layers.1.mlp_in": 0.25257070859273273,
+      "layers.1.mlp_out": 0.04258136901383599
+    }
+  },
+  "12,47": {
+    "target_indices": [
+      12,
+      47
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.9812010874350866,
+    "mlp_in_feat_min_cos": 0.9491184949874878,
+    "mlp_out_feat_cos": 0.6947980423768362,
+    "mlp_out_feat_min_cos": 0.0,
+    "overall_feat_cos": 0.8379995649059614,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9784209132194519,
+      "layers.0.mlp_out": 0.5582509934902191,
+      "layers.1.mlp_in": 0.9839812616507212,
+      "layers.1.mlp_out": 0.8313450912634531
+    },
+    "mlp_in_mean_cos": 0.3078887263933818,
+    "mlp_in_min_cos": 0.13956789672374725,
+    "mlp_out_mean_cos": 0.0985145599891742,
+    "mlp_out_min_cos": 0.0,
+    "overall_mean_cos": 0.20320164319127798,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.1926651398340861,
+      "layers.0.mlp_out": 0.0906406044960022,
+      "layers.1.mlp_in": 0.4231123129526774,
+      "layers.1.mlp_out": 0.10638851548234622
+    }
+  },
+  "34,81": {
+    "target_indices": [
+      34,
+      81
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.9797978947559992,
+    "mlp_in_feat_min_cos": 0.9304512143135071,
+    "mlp_out_feat_cos": 0.8344454417626063,
+    "mlp_out_feat_min_cos": 0.5630014538764954,
+    "overall_feat_cos": 0.9071216682593027,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9960413575172424,
+      "layers.0.mlp_out": 0.9094507197539011,
+      "layers.1.mlp_in": 0.9635544319947561,
+      "layers.1.mlp_out": 0.7594401637713114
+    },
+    "mlp_in_mean_cos": 0.26705461740493774,
+    "mlp_in_min_cos": 0.12510688602924347,
+    "mlp_out_mean_cos": 0.10805515168855588,
+    "mlp_out_min_cos": 0.04512281343340874,
+    "overall_mean_cos": 0.18755488454674682,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.36368471880753833,
+      "layers.0.mlp_out": 0.15076378732919693,
+      "layers.1.mlp_in": 0.17042451600233713,
+      "layers.1.mlp_out": 0.06534651604791482
+    }
+  },
+  "55,92": {
+    "target_indices": [
+      55,
+      92
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.977091853817304,
+    "mlp_in_feat_min_cos": 0.9439729452133179,
+    "mlp_out_feat_cos": 0.6168373922506968,
+    "mlp_out_feat_min_cos": 0.0,
+    "overall_feat_cos": 0.7969646230340004,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9960494240125021,
+      "layers.0.mlp_out": 0.7986246049404144,
+      "layers.1.mlp_in": 0.958134283622106,
+      "layers.1.mlp_out": 0.4350501795609792
+    },
+    "mlp_in_mean_cos": 0.3219175649185975,
+    "mlp_in_min_cos": 0.16941553354263306,
+    "mlp_out_mean_cos": 0.08983584151913722,
+    "mlp_out_min_cos": 0.0,
+    "overall_mean_cos": 0.2058767032188674,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.4179319590330124,
+      "layers.0.mlp_out": 0.13964884107311568,
+      "layers.1.mlp_in": 0.22590317080418268,
+      "layers.1.mlp_out": 0.04002284196515878
+    }
+  },
+  "18,52,87": {
+    "target_indices": [
+      18,
+      52,
+      87
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.9877375894122653,
+    "mlp_in_feat_min_cos": 0.9769552946090698,
+    "mlp_out_feat_cos": 0.6303073995643191,
+    "mlp_out_feat_min_cos": 0.4004834294319153,
+    "overall_feat_cos": 0.8090224944882922,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9907189938757155,
+      "layers.0.mlp_out": 0.5626432696978251,
+      "layers.1.mlp_in": 0.9847561849488152,
+      "layers.1.mlp_out": 0.6979715294308133
+    },
+    "mlp_in_mean_cos": 0.2601438702808486,
+    "mlp_in_min_cos": 0.07474182546138763,
+    "mlp_out_mean_cos": 0.059338415041565895,
+    "mlp_out_min_cos": 0.01771826669573784,
+    "overall_mean_cos": 0.15974114266120726,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.24375018974145254,
+      "layers.0.mlp_out": 0.06313224674926864,
+      "layers.1.mlp_in": 0.27653755082024467,
+      "layers.1.mlp_out": 0.055544583333863154
+    }
+  },
+  "21,59,95": {
+    "target_indices": [
+      21,
+      59,
+      95
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.880198727051417,
+    "mlp_in_feat_min_cos": 0.0,
+    "mlp_out_feat_cos": 0.6298450082540512,
+    "mlp_out_feat_min_cos": 0.0,
+    "overall_feat_cos": 0.7550218676527342,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9940904842482673,
+      "layers.0.mlp_out": 0.7019776735040877,
+      "layers.1.mlp_in": 0.7663069698545668,
+      "layers.1.mlp_out": 0.5577123430040147
+    },
+    "mlp_in_mean_cos": 0.24555477831098768,
+    "mlp_in_min_cos": 0.0,
+    "mlp_out_mean_cos": 0.07872057964818345,
+    "mlp_out_min_cos": 0.0,
+    "overall_mean_cos": 0.16213767897958556,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.29457729392581516,
+      "layers.0.mlp_out": 0.11265980783436033,
+      "layers.1.mlp_in": 0.1965322626961602,
+      "layers.1.mlp_out": 0.04478135146200657
+    }
+  },
+  "11,31,51,71": {
+    "target_indices": [
+      11,
+      31,
+      51,
+      71
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.921921024719874,
+    "mlp_in_feat_min_cos": 0.46902167797088623,
+    "mlp_out_feat_cos": 0.5438487327580029,
+    "mlp_out_feat_min_cos": -0.011098658666014671,
+    "overall_feat_cos": 0.7328848787389385,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9881375034650167,
+      "layers.0.mlp_out": 0.541676789522171,
+      "layers.1.mlp_in": 0.8557045459747314,
+      "layers.1.mlp_out": 0.546020675993835
+    },
+    "mlp_in_mean_cos": 0.2613324684401353,
+    "mlp_in_min_cos": 0.06914758682250977,
+    "mlp_out_mean_cos": 0.062408981611952186,
+    "mlp_out_min_cos": -0.0039027987513691187,
+    "overall_mean_cos": 0.16187072502604374,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.3392083557943503,
+      "layers.0.mlp_out": 0.08372446242719889,
+      "layers.1.mlp_in": 0.18345658108592033,
+      "layers.1.mlp_out": 0.041093500796705484
+    }
+  },
+  "2,27,64,89": {
+    "target_indices": [
+      2,
+      27,
+      64,
+      89
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_pairs": 3,
+    "mlp_in_feat_cos": 0.9507398878534635,
+    "mlp_in_feat_min_cos": 0.6540613174438477,
+    "mlp_out_feat_cos": 0.6881007875005404,
+    "mlp_out_feat_min_cos": 0.3850324749946594,
+    "overall_feat_cos": 0.819420337677002,
+    "per_layer_feat_cos": {
+      "layers.0.mlp_in": 0.9935315599044164,
+      "layers.0.mlp_out": 0.6331465740998586,
+      "layers.1.mlp_in": 0.9079482158025106,
+      "layers.1.mlp_out": 0.7430550009012222
+    },
+    "mlp_in_mean_cos": 0.3096251959602038,
+    "mlp_in_min_cos": 0.14556920528411865,
+    "mlp_out_mean_cos": 0.06893614161526784,
+    "mlp_out_min_cos": 0.003386127296835184,
+    "overall_mean_cos": 0.18928066878773583,
+    "per_layer_mean_cos": {
+      "layers.0.mlp_in": 0.377195010582606,
+      "layers.0.mlp_out": 0.08256376565744479,
+      "layers.1.mlp_in": 0.2420553813378016,
+      "layers.1.mlp_out": 0.05530851757309089
+    }
+  }
+}
